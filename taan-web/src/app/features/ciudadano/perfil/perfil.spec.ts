@@ -83,9 +83,12 @@ describe('Perfil', () => {
     expect(texto(fixture)).toContain('La contraseña actual no coincide.');
 
     enviar('#password-actual');
-    backend().expectOne(`${BASE}/ciudadano/password`).flush(null, { status: 204, statusText: 'No Content' });
+    backend()
+      .expectOne(`${BASE}/ciudadano/password`)
+      .flush({ accessToken: 'acceso-2', refreshToken: 'refresco-2', expiraEn: 900, rol: 'ciudadano' });
     await fixture.whenStable();
     expect(texto(fixture)).toContain('Tu contraseña se actualizó.');
+    expect(TestBed.inject(SesionService).sesion()?.accessToken).toBe('acceso-2');
   });
 
   it('la nueva contraseña debe ser distinta de la actual', async () => {

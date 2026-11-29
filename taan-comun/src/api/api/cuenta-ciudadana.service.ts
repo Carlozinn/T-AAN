@@ -26,6 +26,8 @@ import { EliminacionCuenta } from '../model/eliminacion-cuenta';
 import { Perfil } from '../model/perfil';
 // @ts-ignore
 import { PerfilActualizacion } from '../model/perfil-actualizacion';
+// @ts-ignore
+import { Sesion } from '../model/sesion';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -114,16 +116,16 @@ export class CuentaCiudadanaService extends BaseService {
 
     /**
      * Cambiar contraseña
-     * Solo cuentas de correo; las de Google responden NoProcesable (CU-25 FA-01).
+     * Solo cuentas de correo; las de Google responden NoProcesable (CU-25 FA-01). Devuelve tokens nuevos de la misma sesión; las demás sesiones de la cuenta dejan de refrescarse (RF-031). Invalido: PASSWORD_ACTUAL_INCORRECTA o PASSWORD_IGUAL_ACTUAL (la nueva debe ser distinta de la actual).
      * @endpoint put /ciudadano/password
      * @param cambioPassword 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Sesion>;
+    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Sesion>>;
+    public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Sesion>>;
     public cambiarPasswordCiudadano(cambioPassword: CambioPassword, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (cambioPassword === null || cambioPassword === undefined) {
             throw new Error('Required parameter cambioPassword was null or undefined when calling cambiarPasswordCiudadano.');
@@ -168,7 +170,7 @@ export class CuentaCiudadanaService extends BaseService {
 
         let localVarPath = `/ciudadano/password`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('put', `${basePath}${localVarPath}`,
+        return this.httpClient.request<Sesion>('put', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: cambioPassword,

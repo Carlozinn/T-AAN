@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import mx.uv.taan.comun.error.LimiteExcedidoException;
 
 /**
  * Registro técnico antiabuso de cada envío de reporte (tabla registro_envio; RNF-022):
@@ -19,38 +18,43 @@ import mx.uv.taan.comun.error.LimiteExcedidoException;
 @Component
 public class RegistroEnvios {
 
-    private static final String MENSAJE_LIMITE = "Por seguridad, por ahora no podemos recibir más reportes desde "
-            + "tu cuenta. Podrás enviarlo más tarde; si es una emergencia, llama al 911.";
+    /** Nivel de envíos de la cuenta y del origen en la ventana del límite (CU-01 EX-06, RNF-022). */
+    public enum Nivel { LIBRE, VERIFICAR, BLOQUEADO }
+
+    public record Situacion(Nivel nivel, long reintentarEnSegundos) {
+    }
 
     private final JdbcTemplate jdbc;
     private final int porHora;
     private final int porDia;
+    private final int factorBloqueo;
 
     public RegistroEnvios(JdbcTemplate jdbc,
                           @Value("${taan.limites.reportes-por-hora:5}") int porHora,
-                          @Value("${taan.limites.reportes-por-dia:20}") int porDia) {
+                          @Value("${taan.limites.reportes-por-dia:20}") int porDia,
+                          @Value("${taan.limites.factor-bloqueo:2}") int factorBloqueo) {
         this.jdbc = jdbc;
         this.porHora = porHora;
         this.porDia = porDia;
+        this.factorBloqueo = factorBloqueo;
     }
 
     /**
-     * Límite configurable por cuenta y por origen (sugerido: 5 por hora y 20 por día). Al
-     * excederlo registra el rechazo y responde 429 con un mensaje preventivo (CU-01 EX-06).
+     * Límite configurable por cuenta y por origen (sugerido: 5 por hora y 20 por día). Al superarlo
+     * se pide una verificación adicional (VERIFICAR); al llegar a factorBloqueo veces el límite se
+     * bloquea (BLOQUEADO) aunque la verificación sea válida.
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW, noRollbackFor = LimiteExcedidoException.class)
-    public void asegurarDentroDelLimite(String origenIp, long ciudadanoId, String agente) {
-        boolean excedeHora = aceptados("ciudadano_id = ?", ciudadanoId, 1) >= porHora
-                || aceptados("origen_ip = ?::inet", origenIp, 1) >= porHora;
-        boolean excedeDia = aceptados("ciudadano_id = ?", ciudadanoId, 24) >= porDia
-                || aceptados("origen_ip = ?::inet", origenIp, 24) >= porDia;
-        if (excedeHora || excedeDia) {
-            insertar(origenIp, ciudadanoId, agente, "rechazado_limite", null);
-            throw new LimiteExcedidoException(excedeDia ? 24 * 3600 : 3600, MENSAJE_LIMITE);
+    public Situacion situacion(String origenIp, long ciudadanoId) {
+        int hora = Math.max(aceptados("ciudadano_id = ?", ciudadanoId, 1), aceptados("origen_ip = ?::inet", origenIp, 1));
+        int dia = Math.max(aceptados("ciudadano_id = ?", ciudadanoId, 24), aceptados("origen_ip = ?::inet", origenIp, 24));
+        long espera = dia >= porDia ? 24 * 3600 : 3600;
+        if (hora >= porHora * factorBloqueo || dia >= porDia * factorBloqueo) {
+            return new Situacion(Nivel.BLOQUEADO, espera);
         }
+        return hora >= porHora || dia >= porDia ? new Situacion(Nivel.VERIFICAR, espera) : new Situacion(Nivel.LIBRE, 0);
     }
 
-    /** rechazado_honeypot, rechazado_verificacion o rechazado_suspension. */
+    /** rechazado_honeypot, rechazado_verificacion, rechazado_suspension, rechazado_limite o rechazado_captcha. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarRechazo(String origenIp, long ciudadanoId, String agente, String resultado) {
         insertar(origenIp, ciudadanoId, agente, resultado, null);

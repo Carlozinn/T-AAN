@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { Perfil } from '@taan/comun/api';
 import { PerfilCiudadano } from '@taan/comun/cuenta/perfil-ciudadano';
+import { Captcha } from '../../../compartido/captcha';
 import { BASE, backend, error, escribir, proveedoresDePrueba, texto } from '../../../../testing/utilidades';
 import { ESPERA_COBERTURA_MS, NuevoReporte } from './nuevo-reporte';
 
@@ -150,6 +152,27 @@ describe('NuevoReporte', () => {
     expect(texto(fixture)).toContain('Lo que escribiste se conservó.');
     expect(texto(fixture)).toContain('911');
     expect(fixture.nativeElement.querySelector('#descripcion').value).toBe(DESCRIPCION);
+  });
+
+  it('al superar el límite pide la verificación adicional y reenvía con el token (EX-06)', async () => {
+    await crear();
+    escribir(fixture, '#descripcion', DESCRIPCION);
+    enviar();
+    const { cuerpo, opciones } = error(429, 'VERIFICACION_REQUERIDA', 'Por seguridad, confirma que no eres un robot. Si es una emergencia, llama al 911.');
+    backend().expectOne(`${BASE}/ciudadano/reportes`).flush(cuerpo, opciones);
+    await fixture.whenStable();
+    expect(texto(fixture)).toContain('completa esta verificación');
+    expect(fixture.nativeElement.querySelector('#descripcion').value).toBe(DESCRIPCION);
+
+    enviar();
+    await fixture.whenStable();
+    backend().expectNone(`${BASE}/ciudadano/reportes`);
+    expect(texto(fixture)).toContain('Completa la verificación para continuar.');
+
+    (fixture.debugElement.query(By.directive(Captcha)).componentInstance as Captcha).token.emit('captcha-ok');
+    enviar();
+    const { datos } = await datosEnviados();
+    expect(datos).toMatchObject({ descripcion: DESCRIPCION, captchaToken: 'captcha-ok' });
   });
 
   it('cuenta suspendida (403): muestra el motivo y la vigencia que envía el backend', async () => {

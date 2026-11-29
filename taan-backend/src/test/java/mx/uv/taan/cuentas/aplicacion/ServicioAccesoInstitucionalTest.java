@@ -2,9 +2,12 @@ package mx.uv.taan.cuentas.aplicacion;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -32,6 +35,7 @@ class ServicioAccesoInstitucionalTest {
     private UsuarioRepository usuarios;
     private PasswordEncoder passwordEncoder;
     private RegistroIntentosAcceso intentos;
+    private ServicioTokens tokens;
     private ServicioAccesoInstitucional servicio;
 
     private Usuario coordinacion;
@@ -41,9 +45,11 @@ class ServicioAccesoInstitucionalTest {
         usuarios = mock(UsuarioRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         intentos = mock(RegistroIntentosAcceso.class);
-        ServicioTokens tokens = mock(ServicioTokens.class);
-        when(tokens.emitirSesion(anyLong(), any()))
+        tokens = mock(ServicioTokens.class);
+        when(tokens.emitirSesion(anyLong(), any(), anyBoolean()))
                 .thenReturn(new ServicioTokens.ParDeTokens("acceso", "refresco", 900));
+        when(tokens.renovarSesion(anyLong(), any(), anyBoolean(), anyString()))
+                .thenReturn(new ServicioTokens.ParDeTokens("acceso-2", "refresco-2", 900));
         servicio = new ServicioAccesoInstitucional(usuarios, passwordEncoder, tokens, intentos);
 
         coordinacion = Usuario.conCredencialTemporal(
@@ -61,6 +67,8 @@ class ServicioAccesoInstitucionalTest {
         assertEquals(Rol.coordinacion, sesion.rol());
         assertTrue(sesion.requiereCambioPassword());
         verify(intentos).registrarExitoso(IP, null, 5L);
+        // El token lleva la marca temporal: el backend bloquea lo demás hasta cambiarla.
+        verify(tokens).emitirSesion(5L, Rol.coordinacion, true);
     }
 
     @Test
@@ -87,15 +95,33 @@ class ServicioAccesoInstitucionalTest {
     }
 
     @Test
-    void cambiarPasswordApagaLaCredencialTemporal() {
+    void cambiarPasswordApagaLaCredencialTemporalYRenuevaLaMismaSesion() {
         when(usuarios.findById(5L)).thenReturn(Optional.of(coordinacion));
         when(passwordEncoder.matches("temporal123", "[hash]")).thenReturn(true);
         when(passwordEncoder.encode("NuevaSegura1")).thenReturn("[hash-nuevo]");
 
-        servicio.cambiarPassword(5L, "temporal123", "NuevaSegura1");
+        SesionEmitida sesion = servicio.cambiarPassword(5L, "sid-1", "temporal123", "NuevaSegura1");
 
         assertFalse(coordinacion.isCredencialTemporal());
         assertEquals("[hash-nuevo]", coordinacion.getPasswordHash());
+        assertNotNull(coordinacion.getCredencialesCambiadasEn());
+        assertEquals("acceso-2", sesion.accessToken());
+        assertFalse(sesion.requiereCambioPassword());
+        verify(tokens).renovarSesion(5L, Rol.coordinacion, false, "sid-1");
+    }
+
+    @Test
+    void laNuevaPasswordNoPuedeSerIgualALaActual() {
+        when(usuarios.findById(5L)).thenReturn(Optional.of(coordinacion));
+        when(passwordEncoder.matches("temporal123", "[hash]")).thenReturn(true);
+
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> servicio.cambiarPassword(5L, "sid-1", "temporal123", "temporal123"));
+
+        assertEquals("PASSWORD_IGUAL_ACTUAL", error.getCodigo());
+        assertEquals(400, error.getEstadoHttp());
+        assertTrue(coordinacion.isCredencialTemporal());
+        assertNull(coordinacion.getCredencialesCambiadasEn());
     }
 
     @Test
@@ -104,7 +130,7 @@ class ServicioAccesoInstitucionalTest {
         when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
 
         ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
-                () -> servicio.cambiarPassword(5L, "equivocada", "NuevaSegura1"));
+                () -> servicio.cambiarPassword(5L, "sid-1", "equivocada", "NuevaSegura1"));
 
         assertEquals("PASSWORD_ACTUAL_INCORRECTA", error.getCodigo());
         assertTrue(coordinacion.isCredencialTemporal());

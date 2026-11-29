@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { MapaUbicacion } from '@taan/comun/mapa/mapa-ubicacion';
+import { Captcha } from '../../../compartido/captcha';
 import { ErrorCampo } from '../../../compartido/error-campo';
 import { ReenvioVerificacion } from '../../../compartido/reenvio-verificacion';
 
@@ -38,7 +39,7 @@ interface Foto {
  */
 @Component({
   selector: 'taan-nuevo-reporte',
-  imports: [ReactiveFormsModule, RouterLink, MapaUbicacion, ErrorCampo, ReenvioVerificacion],
+  imports: [ReactiveFormsModule, RouterLink, MapaUbicacion, ErrorCampo, ReenvioVerificacion, Captcha],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './nuevo-reporte.html',
   styleUrl: './nuevo-reporte.scss',
@@ -63,6 +64,10 @@ export class NuevoReporte {
   protected readonly error = signal<string | null>(null);
   protected readonly correoSinVerificar = signal(false);
   protected readonly creado = signal<ReporteCreado | null>(null);
+  /** EX-06: al superar el límite de envíos el backend pide una verificación adicional. */
+  protected readonly verificacionRequerida = signal(false);
+  protected readonly captchaToken = signal<string | null>(null);
+  private readonly captcha = viewChild(Captcha);
 
   /** El backend también puede pedir el teléfono (TELEFONO_REQUERIDO) aunque el perfil no haya cargado. */
   private readonly telefonoPedido = signal(false);
@@ -152,9 +157,12 @@ export class NuevoReporte {
       this.formulario.markAllAsTouched();
       return;
     }
+    if (this.verificacionRequerida() && !this.captchaToken()) {
+      return;
+    }
     const { descripcion, telefono, campoAuxiliar } = this.formulario.getRawValue();
     const registrar = this.reportes.crearReporte(
-      { descripcion, ubicacion, origen: 'web', campoAuxiliar },
+      { descripcion, ubicacion, origen: 'web', campoAuxiliar, captchaToken: this.captchaToken() ?? undefined },
       this.fotos().map((f) => f.archivo),
     );
     const envio = this.requiereTelefono()
@@ -173,6 +181,8 @@ export class NuevoReporte {
     envio.pipe(finalize(() => this.enviando.set(false))).subscribe({
       next: (creado) => {
         this.creado.set(creado);
+        this.verificacionRequerida.set(false);
+        this.captchaToken.set(null);
         this.liberarFotos();
       },
       // Lo capturado se conserva siempre (RNF-011, RNF-022).
@@ -181,6 +191,11 @@ export class NuevoReporte {
         marcarErroresDeCampo(this.formulario, error);
         this.telefonoPedido.set(error.codigo === 'TELEFONO_REQUERIDO');
         this.correoSinVerificar.set(error.codigo === 'CORREO_NO_VERIFICADO');
+        if (error.codigo === 'VERIFICACION_REQUERIDA' || error.codigo === 'CAPTCHA_INVALIDO') {
+          this.verificacionRequerida.set(true);
+        }
+        // Cada token de verificación sirve una sola vez.
+        this.captcha()?.reiniciar();
         this.error.set(mensajeDeError(error));
       },
     });

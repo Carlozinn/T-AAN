@@ -42,6 +42,9 @@ taan:
     intentos-fallidos: 5
     ventana-minutos: 15
     solicitudes-por-hora: 5        # registro, reenvío de verificación y recuperación, por origen (RNF-022)
+    reportes-por-hora: 5           # reportes por cuenta y por origen; al superarlo se pide CAPTCHA (CU-01 EX-06)
+    reportes-por-dia: 20
+    factor-bloqueo: 2              # al llegar a este múltiplo del límite se bloquea aunque haya CAPTCHA
   web:
     url: ${TAAN_WEB_URL:http://localhost:4200}   # base de los enlaces que viajan por correo
   google:

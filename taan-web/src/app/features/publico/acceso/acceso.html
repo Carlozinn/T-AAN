@@ -7,6 +7,9 @@
     @if (error(); as mensaje) {
       <p class="aviso-error" role="alert">{{ mensaje }}</p>
     }
+    @if (!institucional()) {
+      <taan-acceso-google separador="o con tu correo" (sesion)="entrarCon($event)" />
+    }
     <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
       <div class="campo">
         <label for="correo">Correo electrónico</label>

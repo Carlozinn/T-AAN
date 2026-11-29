@@ -76,6 +76,13 @@ public class Ciudadano {
     @Column(name = "actualizado_en", nullable = false)
     private Instant actualizadoEn;
 
+    /**
+     * Último cambio de contraseña o de credencial. Al refrescar se rechazan los tokens emitidos
+     * antes: así cambiar la contraseña cierra las demás sesiones (RF-031).
+     */
+    @Column(name = "credenciales_cambiadas_en")
+    private Instant credencialesCambiadasEn;
+
     protected Ciudadano() {
         // Requerido por JPA.
     }
@@ -111,6 +118,7 @@ public class Ciudadano {
     /** Cambia la contraseña; quien llama valida antes la actual y que el método sea correo. */
     public void cambiarPasswordHash(String nuevoHash) {
         this.passwordHash = nuevoHash;
+        this.credencialesCambiadasEn = Instant.now();
     }
 
     /**
@@ -119,6 +127,7 @@ public class Ciudadano {
      */
     public void restablecerPassword(String nuevoHash) {
         this.passwordHash = nuevoHash;
+        this.credencialesCambiadasEn = Instant.now();
         this.correoVerificado = true;
     }
 
@@ -190,6 +199,10 @@ public class Ciudadano {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public Instant getCredencialesCambiadasEn() {
+        return credencialesCambiadasEn;
     }
 
     public boolean isCorreoVerificado() {

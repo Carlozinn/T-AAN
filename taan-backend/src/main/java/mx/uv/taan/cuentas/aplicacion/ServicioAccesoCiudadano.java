@@ -84,9 +84,12 @@ public class ServicioAccesoCiudadano {
         return sesionDe(ciudadanos.save(Ciudadano.conGoogle(nombre, correo, identidad.sub())));
     }
 
-    /** Cambio de contraseña (CU-25). Las cuentas Google responden 422 (FA-01). */
+    /**
+     * Cambio de contraseña (CU-25). Las cuentas Google responden 422 (FA-01). Devuelve tokens nuevos
+     * de la misma sesión: las demás sesiones de la cuenta caen en su siguiente refresco.
+     */
     @Transactional
-    public void cambiarPassword(long ciudadanoId, String passwordActual, String nuevaPassword) {
+    public SesionEmitida cambiarPassword(long ciudadanoId, String sid, String passwordActual, String nuevaPassword) {
         Ciudadano cuenta = ciudadanos.findById(ciudadanoId)
                 .orElseThrow(() -> new ReglaNegocioException(401, "NO_AUTENTICADO", "Vuelve a iniciar sesión."));
         if (cuenta.esDeGoogle()) {
@@ -97,7 +100,17 @@ public class ServicioAccesoCiudadano {
             throw new ReglaNegocioException(400, "PASSWORD_ACTUAL_INCORRECTA",
                     "La contraseña actual no coincide.");
         }
+        if (passwordEncoder.matches(nuevaPassword, cuenta.getPasswordHash())) {
+            throw passwordIgualActual();
+        }
         cuenta.cambiarPasswordHash(passwordEncoder.encode(nuevaPassword));
+        return SesionEmitida.paraCiudadano(
+                tokens.renovarSesion(cuenta.getId(), Rol.ciudadano, false, sid), cuenta.requiereTelefono());
+    }
+
+    static ReglaNegocioException passwordIgualActual() {
+        return new ReglaNegocioException(400, "PASSWORD_IGUAL_ACTUAL",
+                "La nueva contraseña debe ser distinta de la actual.");
     }
 
     private SesionEmitida sesionDe(Ciudadano cuenta) {

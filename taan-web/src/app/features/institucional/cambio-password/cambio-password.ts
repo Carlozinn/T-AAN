@@ -88,8 +88,9 @@ export class CambioPassword {
       return;
     }
     const obligatorio = this.obligatorio();
-    this.cambio.ejecutar(this.auth.cambiarPasswordInstitucional(this.formulario.getRawValue()), this.formulario, () => {
-      this.sesion.actualizar({ requiereCambioPassword: false });
+    // El backend devuelve tokens nuevos de esta sesión, ya sin la marca de credencial temporal.
+    this.cambio.ejecutar(this.auth.cambiarPasswordInstitucional(this.formulario.getRawValue()), this.formulario, (nueva) => {
+      this.sesion.iniciar(nueva);
       this.formulario.reset();
       if (obligatorio) {
         this.router.navigateByUrl(this.sesion.rol() === 'administrador' ? '/admin' : '/institucional');

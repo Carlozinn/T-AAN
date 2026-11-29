@@ -91,6 +91,15 @@
 			<groupId>com.github.librepdf</groupId>
 			<artifactId>openpdf</artifactId>
 			<version>3.0.6</version>
+			<!-- brotli4j solo sirve a openpdf para LEER PDF con filtro Brotli (aquí solo se generan).
+			     Con él en el classpath, httpclient5 anuncia «br» en las llamadas salientes y su nativo
+			     no carga en Windows (UnsatisfiedLinkError al verificar Turnstile). -->
+			<exclusions>
+				<exclusion>
+					<groupId>com.aayushatharva.brotli4j</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.dhatim</groupId>

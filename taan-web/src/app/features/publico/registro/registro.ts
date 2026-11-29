@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { AccesoService } from '@taan/comun/api';
+import { AccesoService, Sesion } from '@taan/comun/api';
 import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
+import { SesionService } from '@taan/comun/sesion/sesion.service';
+import { AccesoGoogle } from '../../../compartido/acceso-google';
 import { Captcha } from '../../../compartido/captcha';
 import { ErrorCampo } from '../../../compartido/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
@@ -18,12 +20,14 @@ import { ReenvioVerificacion } from '../../../compartido/reenvio-verificacion';
  */
 @Component({
   selector: 'taan-registro',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion, VerPassword],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion, VerPassword, AccesoGoogle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registro.html',
 })
 export class Registro {
   private readonly auth = inject(AccesoService);
+  private readonly sesion = inject(SesionService);
+  private readonly router = inject(Router);
   private readonly captcha = viewChild.required(Captcha);
 
   protected readonly formulario = inject(NonNullableFormBuilder).group({
@@ -39,6 +43,12 @@ export class Registro {
   protected readonly error = signal<string | null>(null);
   /** Correo al que se envió el enlace; con él se muestra la confirmación. */
   protected readonly enviadoA = signal<string | null>(null);
+
+  /** Con Google la cuenta se crea en un solo paso y ya no hace falta confirmar el correo. */
+  protected entrarConGoogle(sesion: Sesion): void {
+    this.sesion.iniciar(sesion);
+    this.router.navigateByUrl('/reportar');
+  }
 
   protected registrar(): void {
     const captchaToken = this.captchaToken();

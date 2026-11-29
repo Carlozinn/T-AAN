@@ -302,6 +302,9 @@ paths:
       - Acceso
       operationId: cambiarPasswordInstitucional
       summary: Cambiar contraseña institucional
+      description: 'Apaga la credencial temporal y devuelve tokens nuevos de la misma sesión, ya sin la marca
+        temporal. Las demás sesiones de la cuenta dejan de refrescarse (RF-031). Invalido: PASSWORD_ACTUAL_INCORRECTA
+        o PASSWORD_IGUAL_ACTUAL (la nueva debe ser distinta de la actual).'
       x-casos-uso:
       - CU-04
       x-requisitos:
@@ -318,8 +321,12 @@ paths:
             schema:
               $ref: '#/components/schemas/CambioPassword'
       responses:
-        '204':
-          description: Operación realizada.
+        '200':
+          description: Tokens nuevos de la misma sesión (el cambio cierra las demás sesiones de la cuenta en su siguiente refresco).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
         '400':
           $ref: '#/components/responses/Invalido'
         '401':
@@ -332,8 +339,9 @@ paths:
       - Acceso
       operationId: refrescarSesion
       summary: Renovar el token de acceso
-      description: 'NoProcesable: REFRESCO_INVALIDO (el refreshToken venció, no es válido o la cuenta ya
-        no está activa); hay que volver a iniciar sesión.'
+      description: 'Conserva la sesión (claim sid). NoProcesable: REFRESCO_INVALIDO (el refreshToken venció o
+        no es válido, la sesión se cerró, la cuenta ya no está activa, o el token es anterior al último cambio,
+        recuperación o restablecimiento de la contraseña); hay que volver a iniciar sesión.'
       x-casos-uso:
       - CU-04
       x-requisitos:
@@ -365,6 +373,8 @@ paths:
       - Acceso
       operationId: cerrarSesion
       summary: Cerrar sesión
+      description: Cierra la sesión en el servidor (RF-031). El token de acceso y el refresco de esa sesión dejan
+        de servir de inmediato; las sesiones de otros dispositivos siguen activas.
       x-casos-uso:
       - CU-04
       x-requisitos:
@@ -454,7 +464,9 @@ paths:
       - Cuenta ciudadana
       operationId: cambiarPasswordCiudadano
       summary: Cambiar contraseña
-      description: Solo cuentas de correo; las de Google responden NoProcesable (CU-25 FA-01).
+      description: 'Solo cuentas de correo; las de Google responden NoProcesable (CU-25 FA-01). Devuelve tokens
+        nuevos de la misma sesión; las demás sesiones de la cuenta dejan de refrescarse (RF-031). Invalido:
+        PASSWORD_ACTUAL_INCORRECTA o PASSWORD_IGUAL_ACTUAL (la nueva debe ser distinta de la actual).'
       x-casos-uso:
       - CU-25
       x-requisitos:
@@ -469,8 +481,12 @@ paths:
             schema:
               $ref: '#/components/schemas/CambioPassword'
       responses:
-        '204':
-          description: Operación realizada.
+        '200':
+          description: Tokens nuevos de la misma sesión (el cambio cierra las demás sesiones de la cuenta en su siguiente refresco).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
         '400':
           $ref: '#/components/responses/Invalido'
         '401':
@@ -611,7 +627,10 @@ paths:
       summary: Registrar un reporte
       description: 'Responde de inmediato con el folio; la interpretación con IA (RF-007, RF-008) y la canalización
         por reglas (RF-015) se ejecutan después de forma asíncrona (RNF-011), sin operación propia. NoProcesable:
-        FUERA_DE_COBERTURA o TELEFONO_REQUERIDO. Prohibido: CUENTA_SUSPENDIDA.'
+        FUERA_DE_COBERTURA o TELEFONO_REQUERIDO. Prohibido: CUENTA_SUSPENDIDA o CORREO_NO_VERIFICADO. Límite
+        (EX-06): al superar el límite de envíos responde VERIFICACION_REQUERIDA y se reenvía con captchaToken;
+        un captchaToken inválido responde Invalido con CAPTCHA_INVALIDO; al llegar al límite de bloqueo responde
+        LIMITE_EXCEDIDO aunque haya verificación.'
       x-casos-uso:
       - CU-01
       x-requisitos:
@@ -1331,7 +1350,7 @@ paths:
       x-roles:
       - personal_area
       - coordinacion
-      x-alcance: Posterior
+      x-alcance: MVP
       parameters:
       - $ref: '#/components/parameters/Folio'
       requestBody:
@@ -2709,7 +2728,8 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Prohibido:
-      description: El rol o la organización no permiten la operación, o la cuenta está suspendida (codigo CUENTA_SUSPENDIDA).
+      description: El rol o la organización no permiten la operación, la cuenta está suspendida (codigo
+        CUENTA_SUSPENDIDA) o la credencial institucional es temporal y solo puede cambiarse (codigo CREDENCIAL_TEMPORAL).
       content:
         application/json:
           schema:
@@ -2733,8 +2753,8 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Limite:
-      description: Límite preventivo excedido (codigo LIMITE_EXCEDIDO; RNF-009, RNF-022). Se informa como medida
-        temporal.
+      description: Límite preventivo excedido (codigo LIMITE_EXCEDIDO; RNF-009, RNF-022), o verificación adicional
+        requerida al reportar (codigo VERIFICACION_REQUERIDA, EX-06). Se informa como medida temporal.
       headers:
         Retry-After:
           description: Segundos para reintentar.
@@ -3108,6 +3128,10 @@ components:
           type: string
           maxLength: 0
           description: 'Campo trampa (honeypot): debe llegar vacío.'
+        captchaToken:
+          type: string
+          maxLength: 4096
+          description: Verificación adicional (CAPTCHA); solo hace falta tras VERIFICACION_REQUERIDA (EX-06, RNF-022).
       required:
       - descripcion
       - ubicacion
@@ -3693,18 +3717,20 @@ components:
           type: string
           maxLength: 20
           nullable: true
+          description: Ausente o null = sin cambio; cadena vacía = borrar.
         correoPublico:
           type: string
           format: email
           nullable: true
+          description: Ausente o null = sin cambio; cadena vacía = borrar.
         funciones:
           type: string
           maxLength: 1000
           nullable: true
-          description: Cadena vacía para borrarlas.
+          description: Ausente o null = sin cambio; cadena vacía = borrarlas.
         activa:
           type: boolean
-      description: Campos opcionales.
+      description: Campos opcionales. Un campo ausente o null no cambia; la cadena vacía borra los de texto opcionales.
     UsuarioInstitucional:
       type: object
       properties:

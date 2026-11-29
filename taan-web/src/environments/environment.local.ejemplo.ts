@@ -1,6 +1,8 @@
 // Plantilla de claves locales: npm install la copia como environment.local.ts si no existe (ese archivo no se sube).
 // Son claves públicas de navegador, restringidas por dominio en cada servicio; aquí nunca van secretos.
 export const claves = {
-  // Clave de prueba de Cloudflare Turnstile: siempre aprueba. En despliegue se reemplaza por la real.
-  turnstileSiteKey: '1x00000000000000000000AA',
+  // Site key de Cloudflare Turnstile. La de prueba siempre aprueba; la real va junto con TURNSTILE_SECRETO en el backend.
+  turnstileSiteKey: '0x4AAAAAAGX565wobO41u1Nz',
+  // Client ID de Google (OAuth, tipo «Aplicación web»). Vacío = sin «Continuar con Google»; el backend usa el mismo en GOOGLE_CLIENT_ID.
+  googleClientId: '861427582068-453f6lljg20bit72mqvcjo7unfr6o2sl.apps.googleusercontent.com',
 };

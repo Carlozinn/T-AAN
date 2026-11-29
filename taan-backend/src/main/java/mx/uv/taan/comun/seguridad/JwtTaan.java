@@ -10,6 +10,15 @@ public final class JwtTaan {
     /** Claim con el rol del contrato: ciudadano, personal_area, coordinacion o administrador. */
     public static final String CLAIM_ROL = "rol";
 
+    /**
+     * Identificador de la sesión (RF-031): lo comparten el acceso y el refresco de un mismo inicio
+     * de sesión y se conserva al refrescar; al cerrar sesión se registra como cerrado.
+     */
+    public static final String CLAIM_SESION = "sid";
+
+    /** Presente (true) mientras la credencial institucional sea temporal: solo puede cambiarla. */
+    public static final String CLAIM_CREDENCIAL_TEMPORAL = "credencial_temporal";
+
     /** Claim que distingue para qué sirve el token; evita usar un refresco como acceso. */
     public static final String CLAIM_TIPO = "tipo";
 

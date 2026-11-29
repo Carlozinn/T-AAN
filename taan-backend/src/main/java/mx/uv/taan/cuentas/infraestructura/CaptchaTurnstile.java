@@ -15,7 +15,9 @@ import mx.uv.taan.cuentas.aplicacion.VerificadorCaptcha;
  * Verifica el token del CAPTCHA con Cloudflare Turnstile (RNF-022).
  *
  * <p>Sin TURNSTILE_SECRETO configurado (desarrollo) acepta todo y lo avisa en el log.
- * Si Turnstile no responde, se rechaza el intento (mejor pedir reintentar que abrir la
+ * Si no se puede consultar Turnstile por cualquier falla técnica (red, respuesta ilegible o una
+ * librería nativa que no carga), el CAPTCHA se trata como no verificado: quien llama responde
+ * CAPTCHA_INVALIDO y se puede reintentar, en lugar de un 500 (mejor pedir reintentar que abrir la
  * puerta a los bots).</p>
  */
 public class CaptchaTurnstile implements VerificadorCaptcha {
@@ -51,8 +53,10 @@ public class CaptchaTurnstile implements VerificadorCaptcha {
                     .retrieve()
                     .body(Map.class);
             return respuesta != null && Boolean.TRUE.equals(respuesta.get("success"));
-        } catch (Exception e) {
-            log.error("No se pudo consultar Turnstile: {}", e.getMessage());
+        } catch (RuntimeException | LinkageError e) {
+            // LinkageError incluye UnsatisfiedLinkError (p. ej. un descompresor nativo que no carga).
+            log.error("No se pudo verificar el CAPTCHA con Turnstile; se rechaza el intento ({}: {})",
+                    e.getClass().getSimpleName(), e.getMessage());
             return false;
         }
     }

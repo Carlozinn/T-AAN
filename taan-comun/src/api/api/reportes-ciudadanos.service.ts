@@ -107,7 +107,7 @@ export class ReportesCiudadanosService extends BaseService {
 
     /**
      * Registrar un reporte
-     * Responde de inmediato con el folio; la interpretación con IA (RF-007, RF-008) y la canalización por reglas (RF-015) se ejecutan después de forma asíncrona (RNF-011), sin operación propia. NoProcesable: FUERA_DE_COBERTURA o TELEFONO_REQUERIDO. Prohibido: CUENTA_SUSPENDIDA.
+     * Responde de inmediato con el folio; la interpretación con IA (RF-007, RF-008) y la canalización por reglas (RF-015) se ejecutan después de forma asíncrona (RNF-011), sin operación propia. NoProcesable: FUERA_DE_COBERTURA o TELEFONO_REQUERIDO. Prohibido: CUENTA_SUSPENDIDA o CORREO_NO_VERIFICADO. Límite (EX-06): al superar el límite de envíos responde VERIFICACION_REQUERIDA y se reenvía con captchaToken; un captchaToken inválido responde Invalido con CAPTCHA_INVALIDO; al llegar al límite de bloqueo responde LIMITE_EXCEDIDO aunque haya verificación.
      * @endpoint post /ciudadano/reportes
      * @param datos 
      * @param fotos Opcionales; se les quitan los metadatos GPS (RNF-017).

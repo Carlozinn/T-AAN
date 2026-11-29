@@ -1,0 +1,98 @@
+<h1>Estadísticas e informes</h1>
+
+<form class="tarjeta seccion" [formGroup]="formulario" (ngSubmit)="consultar()" novalidate aria-label="Periodo">
+  <div class="rejilla">
+    <div class="campo">
+      <label for="desde">Desde</label>
+      <input id="desde" type="date" formControlName="desde" />
+    </div>
+    <div class="campo">
+      <label for="hasta">Hasta</label>
+      <input id="hasta" type="date" formControlName="hasta" />
+    </div>
+    @if (esCoordinacion()) {
+      <div class="campo">
+        <label for="area">Área</label>
+        <select id="area" formControlName="areaId">
+          <option value="">Toda la organización</option>
+          @for (a of areas.value() ?? []; track a.id) {
+            <option [value]="a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+  <p class="ayuda">El periodo abarca como máximo 366 días.</p>
+  <div class="acciones">
+    <button class="boton" type="submit">Consultar</button>
+  </div>
+</form>
+
+@if (error(); as mensaje) {
+  <p class="aviso-error" role="alert">{{ mensaje }}</p>
+} @else if (estadisticas.hasValue()) {
+  @let e = estadisticas.value();
+  <section class="indicadores seccion" aria-label="Indicadores del periodo">
+    <div class="tarjeta"><span class="cifra">{{ total() }}</span> reportes</div>
+    <div class="tarjeta"><span class="cifra">{{ e.enTiempo }}</span> en tiempo</div>
+    <div class="tarjeta"><span class="cifra">{{ e.atrasados }}</span> atrasados</div>
+    <div class="tarjeta"><span class="cifra">{{ e.reabiertos }}</span> reabiertos</div>
+    <div class="tarjeta"><span class="cifra">{{ e.redirigidos }}</span> redirigidos</div>
+    <div class="tarjeta">
+      <span class="cifra">{{ e.tiempoPromedioAsignacionHoras != null ? (e.tiempoPromedioAsignacionHoras | number: '1.0-1') : '—' }}</span>
+      horas promedio hasta asignar
+    </div>
+    <div class="tarjeta">
+      <span class="cifra">{{ e.tiempoPromedioResolucionHoras != null ? (e.tiempoPromedioResolucionHoras | number: '1.0-1') : '—' }}</span>
+      horas promedio hasta resolver
+    </div>
+  </section>
+
+  <div class="tablas">
+    @for (tabla of tablas(); track tabla.titulo) {
+      <section class="tarjeta">
+        <h2>{{ tabla.titulo }}</h2>
+        @if (tabla.filas.length) {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ tabla.columna }}</th>
+                <th scope="col" class="numero">Reportes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of tabla.filas; track fila.etiqueta) {
+                <tr>
+                  <td>{{ fila.etiqueta }}</td>
+                  <td class="numero">{{ fila.total }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="ayuda">Sin datos en el periodo.</p>
+        }
+      </section>
+    }
+  </div>
+} @else {
+  <p role="status">Calculando indicadores…</p>
+}
+
+<section class="tarjeta seccion" aria-labelledby="titulo-informe">
+  <h2 id="titulo-informe">Descargar informe</h2>
+  <p class="ayuda">Usa el periodo y el área de arriba. No incluye datos personales de los ciudadanos.</p>
+  @if (errorInforme(); as mensaje) {
+    <p class="aviso-error" role="alert">{{ mensaje }}</p>
+  }
+  <form [formGroup]="formulario" (ngSubmit)="descargar()" novalidate>
+    <fieldset class="formatos">
+      <legend>Formato</legend>
+      <label><input type="radio" formControlName="formato" value="pdf" /> PDF</label>
+      <label><input type="radio" formControlName="formato" value="hoja_calculo" /> Hoja de cálculo (xlsx)</label>
+    </fieldset>
+    <div>
+      <button class="boton" type="submit" [disabled]="descargando()">{{ descargando() ? 'Generando…' : 'Descargar informe' }}</button>
+    </div>
+  </form>
+</section>

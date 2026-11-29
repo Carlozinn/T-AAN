@@ -1,0 +1,270 @@
+<p><a routerLink="/institucional/bandeja">← Bandeja</a></p>
+
+@if (errorCarga(); as mensaje) {
+  <p class="aviso-error" role="alert">{{ mensaje }}</p>
+} @else if (reporte.hasValue()) {
+  @let r = reporte.value();
+  <h1>Folio {{ r.folio }}</h1>
+  <p class="estado">
+    <strong>{{ ESTADOS[r.estado] }}</strong>
+    <taan-semaforo [valor]="r.semaforo" />
+    @if (r.posibleContenidoNoValido) {
+      <span class="insignia insignia-alerta">Posible contenido no válido (marca de la IA)</span>
+    }
+    @if (r.reabierto) {
+      <span class="insignia">Reabierto</span>
+    }
+    @if (r.contadorDuplicados > 0) {
+      <span class="insignia">{{ r.contadorDuplicados }} duplicado(s)</span>
+    }
+  </p>
+
+  @if (redirigido(); as aviso) {
+    <p class="aviso" role="status">{{ aviso }}</p>
+  }
+  @if (exito(); as mensaje) {
+    <p class="aviso-exito" role="status">{{ mensaje }}</p>
+  }
+  @if (ejecucion.error(); as mensaje) {
+    <p class="aviso-error" role="alert">{{ mensaje }}</p>
+  }
+
+  <div class="columnas">
+    <div>
+      <section class="tarjeta seccion" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos del reporte</h2>
+        <dl class="datos">
+          <div>
+            <dt>Categoría</dt>
+            <dd>
+              {{ r.categoriaFinal ?? r.categoria ?? 'Sin clasificar' }}
+              @if (r.categoriaSugerida && r.categoriaSugerida !== r.categoriaFinal) {
+                <span class="ayuda">(sugerida por la IA: {{ r.categoriaSugerida }})</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Organización y área</dt>
+            <dd>{{ r.organizacion ?? '—' }} · {{ r.area ?? 'Sin área' }}</dd>
+          </div>
+          <div>
+            <dt>Recibido el</dt>
+            <dd>{{ r.creadoEn | date: 'medium' }}</dd>
+          </div>
+          <div>
+            <dt>Último cambio de estado</dt>
+            <dd>{{ r.fechaUltimoEstado | date: 'medium' }}</dd>
+          </div>
+          @if (r.reportePrincipalFolio) {
+            <div>
+              <dt>Reporte principal</dt>
+              <dd><a [routerLink]="['/institucional/reportes', r.reportePrincipalFolio]">{{ r.reportePrincipalFolio }}</a></dd>
+            </div>
+          }
+          <div>
+            <dt>Ciudadano</dt>
+            <dd>
+              @if (r.ciudadano; as c) {
+                {{ c.nombre }}
+                @if (c.telefono) {
+                  · <a [href]="'tel:' + c.telefono">{{ c.telefono }}</a>
+                }
+              } @else {
+                No disponible
+              }
+            </dd>
+          </div>
+        </dl>
+        <h3>Descripción</h3>
+        <p class="descripcion">{{ r.descripcion }}</p>
+        @if (r.ubicacion; as u) {
+          <p>
+            <a
+              [href]="'https://www.openstreetmap.org/?mlat=' + u.latitud + '&mlon=' + u.longitud + '#map=18/' + u.latitud + '/' + u.longitud"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ver la ubicación en el mapa</a
+            >
+          </p>
+        }
+      </section>
+
+      @if (r.fotos?.length) {
+        <section class="tarjeta seccion" aria-labelledby="titulo-fotos">
+          <h2 id="titulo-fotos">Fotografías del ciudadano</h2>
+          <div class="imagenes">
+            @for (foto of r.fotos; track foto.id; let i = $index) {
+              <taan-img-protegida [archivoId]="foto.id" [alt]="'Fotografía ' + (i + 1) + ' del ciudadano'" />
+            }
+          </div>
+        </section>
+      }
+      @if (r.evidenciasAtencion?.length) {
+        <section class="tarjeta seccion" aria-labelledby="titulo-evidencias">
+          <h2 id="titulo-evidencias">Evidencias de atención</h2>
+          <div class="imagenes">
+            @for (evidencia of r.evidenciasAtencion; track evidencia.id; let i = $index) {
+              <taan-img-protegida [archivoId]="evidencia.id" [alt]="'Evidencia ' + (i + 1) + ' de la atención'" />
+            }
+          </div>
+        </section>
+      }
+
+      <section class="tarjeta seccion" aria-labelledby="titulo-historial">
+        <h2 id="titulo-historial">Historial</h2>
+        <ol class="historial">
+          @for (evento of r.historial ?? []; track $index) {
+            <li [class.nota-interna]="!evento.visibleCiudadano">
+              <div>
+                <time [attr.datetime]="evento.fecha">{{ evento.fecha | date: 'medium' }}</time>
+                @if (!evento.visibleCiudadano) {
+                  <span class="insignia">Nota interna</span>
+                }
+              </div>
+              <strong>{{ etiquetaHistorial(evento.accion) }}</strong>
+              @if (evento.estadoNuevo && evento.estadoNuevo !== evento.estadoAnterior) {
+                <span>{{ estado(evento.estadoAnterior) || '—' }} → {{ estado(evento.estadoNuevo) }}</span>
+              }
+              @if (evento.organizacionNueva && evento.organizacionNueva !== evento.organizacionAnterior) {
+                <span>Organización: {{ evento.organizacionAnterior ?? '—' }} → {{ evento.organizacionNueva }}</span>
+              }
+              @if (evento.areaNueva && evento.areaNueva !== evento.areaAnterior) {
+                <span>Área: {{ evento.areaAnterior ?? '—' }} → {{ evento.areaNueva }}</span>
+              }
+              @if (evento.observaciones) {
+                <span class="observaciones">{{ evento.observaciones }}</span>
+              }
+              @if (evento.usuario) {
+                <span class="ayuda">Por {{ evento.usuario.nombre }}</span>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <aside class="tarjeta seccion" aria-labelledby="titulo-acciones">
+      <h2 id="titulo-acciones">Acciones</h2>
+      @if (!acciones().length) {
+        <p class="ayuda">No hay acciones disponibles para este reporte en su estado actual.</p>
+      } @else if (!accionAbierta()) {
+        <div class="lista-acciones">
+          @for (accion of acciones(); track accion) {
+            <button class="boton-secundario" type="button" (click)="abrir(accion)">{{ ETIQUETAS_ACCION[accion] }}</button>
+          }
+        </div>
+      } @else {
+        @let accion = accionAbierta()!;
+        <h3>{{ ETIQUETAS_ACCION[accion] }}</h3>
+        <form [formGroup]="formulario" (ngSubmit)="confirmar()" novalidate>
+          @if (accion === 'validar' || accion === 'redirigir') {
+            <div class="campo">
+              <label for="categoria-final">Categoría final</label>
+              <select id="categoria-final" formControlName="categoriaFinalId">
+                <option value="">Conservar la actual ({{ r.categoria ?? 'sin clasificar' }})</option>
+                @for (g of gruposCategorias(); track g.categoria.id) {
+                  <optgroup [label]="g.categoria.nombre">
+                    <option [value]="g.categoria.id">{{ g.categoria.nombre }} (general)</option>
+                    @for (s of g.subcategorias; track s.id) {
+                      <option [value]="s.id">{{ s.nombre }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </div>
+          }
+          @if (accion === 'validar') {
+            <p class="ayuda">
+              @if (r.area) {
+                Pasará a Asignado en el área {{ r.area }}.
+              } @else {
+                Pasará a Validado; después la coordinación lo asigna a un área.
+              }
+            </p>
+          }
+          @if (accion === 'rechazar') {
+            <div class="campo">
+              <label for="motivo-publico">Motivo (lo verá el ciudadano)</label>
+              <select id="motivo-publico" formControlName="motivoPublico" aria-describedby="motivo-publico-error">
+                <option value="">Elige un motivo</option>
+                @for (m of motivosRechazo; track m[0]) {
+                  <option [value]="m[0]">{{ m[1] }}</option>
+                }
+              </select>
+              <taan-error-campo id="motivo-publico-error" [control]="formulario.controls.motivoPublico" />
+            </div>
+            <div class="campo">
+              <label for="texto-publico">Mensaje para el ciudadano (opcional)</label>
+              <textarea id="texto-publico" rows="2" formControlName="textoPublico"></textarea>
+              <taan-error-campo [control]="formulario.controls.textoPublico" />
+            </div>
+          }
+          @if (accion === 'duplicado') {
+            <div class="campo">
+              <label for="folio-principal">Folio del reporte principal</label>
+              <input id="folio-principal" formControlName="folioPrincipal" aria-describedby="folio-principal-error" />
+              <taan-error-campo id="folio-principal-error" [control]="formulario.controls.folioPrincipal" />
+            </div>
+          }
+          @if (accion === 'redirigir') {
+            <div class="campo">
+              <label for="destino">Organización destino</label>
+              <select id="destino" formControlName="organizacionDestinoId" aria-describedby="destino-error">
+                <option value="">Elige una organización</option>
+                @for (o of destinos(); track o.id) {
+                  <option [value]="o.id">{{ o.nombre }}{{ o.nivelParticipacion === 'externa' ? ' (externa)' : '' }}</option>
+                }
+              </select>
+              <taan-error-campo id="destino-error" [control]="formulario.controls.organizacionDestinoId" />
+            </div>
+          }
+          @if (accion === 'asignar' || accion === 'reasignar') {
+            <div class="campo">
+              <label for="area">Área</label>
+              <select id="area" formControlName="areaId" aria-describedby="area-error">
+                <option value="">Elige un área</option>
+                @for (a of areas.value() ?? []; track a.id) {
+                  <option [value]="a.id">{{ a.nombre }}</option>
+                }
+              </select>
+              <taan-error-campo id="area-error" [control]="formulario.controls.areaId" />
+            </div>
+          }
+          @if (accion === 'resolver' || accion === 'evidencia') {
+            <div class="campo">
+              <label for="evidencias">
+                Evidencia de la atención{{ accion === 'resolver' ? ' (opcional)' : '' }}: fotos JPG, PNG o WebP
+              </label>
+              <input id="evidencias" type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="elegirArchivos($event)" />
+              @if (avisoArchivos(); as aviso) {
+                <span class="error-campo">{{ aviso }}</span>
+              }
+              @if (archivos().length) {
+                <p class="ayuda">{{ archivos().length }} archivo(s) listo(s) para subir.</p>
+              }
+            </div>
+          }
+          @if (ETIQUETAS_TEXTO[accion]; as etiqueta) {
+            <div class="campo">
+              <label for="texto-accion">{{ etiqueta }}</label>
+              <textarea
+                id="texto-accion"
+                rows="3"
+                formControlName="texto"
+                aria-describedby="texto-accion-error"
+                [attr.aria-invalid]="formulario.controls.texto.touched && formulario.controls.texto.invalid"
+              ></textarea>
+              <taan-error-campo id="texto-accion-error" [control]="formulario.controls.texto" />
+            </div>
+          }
+          <div class="acciones">
+            <button class="boton" type="submit" [disabled]="ejecucion.enviando()">Confirmar</button>
+            <button class="boton-secundario" type="button" (click)="cerrar()">Cancelar</button>
+          </div>
+        </form>
+      }
+    </aside>
+  </div>
+} @else {
+  <p role="status">Cargando el reporte…</p>
+}

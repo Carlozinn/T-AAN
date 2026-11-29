@@ -1,5 +1,5 @@
 <main class="contenedor">
-  <h1>Inicia sesión</h1>
+  <h1>{{ institucional() ? 'Acceso institucional' : 'Inicia sesión' }}</h1>
   <div class="tarjeta">
     @if (cuentaEliminada()) {
       <p class="aviso-exito" role="status">Tu cuenta se eliminó. Tus reportes se conservan sin tus datos personales.</p>
@@ -22,19 +22,33 @@
       </div>
       <div class="campo">
         <label for="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          autocomplete="current-password"
-          aria-describedby="password-error"
-          [attr.aria-invalid]="formulario.controls.password.touched && formulario.controls.password.invalid"
-        />
+        <taan-ver-password>
+          <input
+            #campo
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            aria-describedby="password-error"
+            [attr.aria-invalid]="formulario.controls.password.touched && formulario.controls.password.invalid"
+          />
+        </taan-ver-password>
         <taan-error-campo id="password-error" [control]="formulario.controls.password" />
       </div>
       <button class="boton" type="submit" [disabled]="enviando()">{{ enviando() ? 'Entrando…' : 'Entrar' }}</button>
     </form>
-    <p><a routerLink="/recuperacion">¿Olvidaste tu contraseña?</a></p>
-    <p>¿Aún no tienes cuenta? <a routerLink="/registro">Crea una</a></p>
+    @if (institucional()) {
+      <p class="ayuda">
+        ¿Olvidaste tu contraseña? Pide a la coordinación de tu organización una credencial temporal; la coordinación
+        la solicita al administrador de T’AAN.
+      </p>
+      <p class="otro-acceso">¿Quieres reportar un problema como ciudadano? <a routerLink="/acceso">Entra aquí</a></p>
+    } @else {
+      <p><a routerLink="/recuperacion">¿Olvidaste tu contraseña?</a></p>
+      <p>¿Aún no tienes cuenta? <a routerLink="/registro">Crea una</a></p>
+      <p class="otro-acceso">
+        ¿Trabajas en un ayuntamiento o institución? <a routerLink="/institucional/acceso">Entra al panel institucional</a>
+      </p>
+    }
   </div>
 </main>

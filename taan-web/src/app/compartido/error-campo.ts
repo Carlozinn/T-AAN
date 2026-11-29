@@ -31,6 +31,7 @@ export class ErrorCampo {
 function textoDe(errores: ValidationErrors): string {
   if (errores['servidor']) return errores['servidor'];
   if (errores['required']) return 'Este dato es obligatorio.';
+  if (errores['igualALaActual']) return 'La nueva contraseña debe ser distinta de la actual.';
   if (errores['email']) return 'Escribe un correo válido, por ejemplo nombre@correo.com.';
   if (errores['minlength']) return `Escribe al menos ${errores['minlength'].requiredLength} caracteres.`;
   if (errores['maxlength']) return `Escribe como máximo ${errores['maxlength'].requiredLength} caracteres.`;

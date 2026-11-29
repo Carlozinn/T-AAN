@@ -51,6 +51,69 @@ describe('Rutas de la app', () => {
     expect((detalle.componentInstance as DetalleReporte).folio()).toBe('F-2026-000123');
   });
 
+  it('el panel institucional sin sesión pide el acceso institucional', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/institucional/bandeja');
+    expect(TestBed.inject(Router).url).toBe('/institucional/acceso?volver=%2Finstitucional%2Fbandeja');
+  });
+
+  it('con credencial temporal solo se permite cambiar la contraseña', async () => {
+    TestBed.inject(SesionService).iniciar({
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiraEn: 1,
+      rol: 'coordinacion',
+      requiereCambioPassword: true,
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/institucional/bandeja');
+    expect(TestBed.inject(Router).url).toBe('/institucional/password');
+  });
+
+  it('el administrador con credencial temporal también la cambia primero', async () => {
+    TestBed.inject(SesionService).iniciar({
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiraEn: 1,
+      rol: 'administrador',
+      requiereCambioPassword: true,
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin');
+    expect(TestBed.inject(Router).url).toBe('/admin/password');
+  });
+
+  it('la raíz de cada sección lleva a su primera pantalla', async () => {
+    const sesion = TestBed.inject(SesionService);
+    sesion.iniciar({ accessToken: 'a', refreshToken: 'r', expiraEn: 1, rol: 'personal_area' });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/institucional');
+    expect(TestBed.inject(Router).url).toBe('/institucional/bandeja');
+
+    sesion.iniciar({ accessToken: 'a', refreshToken: 'r', expiraEn: 1, rol: 'administrador' });
+    await harness.navigateByUrl('/admin');
+    expect(TestBed.inject(Router).url).toBe('/admin/organizaciones');
+  });
+
+  it('la coordinación encuentra «Personal» en Configuración y su formulario de alta', async () => {
+    TestBed.inject(SesionService).iniciar({ accessToken: 'a', refreshToken: 'r', expiraEn: 1, rol: 'coordinacion' });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/institucional/configuracion');
+    expect(TestBed.inject(Router).url).toBe('/institucional/configuracion/areas');
+    const pestana = harness.routeNativeElement!.querySelector('a[href="/institucional/configuracion/personal"]');
+    expect(pestana?.textContent).toContain('Personal');
+
+    await harness.navigateByUrl('/institucional/configuracion/personal');
+    expect(harness.routeNativeElement!.textContent).toContain('Nueva cuenta de personal');
+  });
+
+  it('la configuración es solo para la coordinación', async () => {
+    TestBed.inject(SesionService).iniciar({ accessToken: 'a', refreshToken: 'r', expiraEn: 1, rol: 'personal_area' });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/institucional/configuracion/areas');
+    expect(TestBed.inject(Router).url).not.toContain('/configuracion');
+  });
+
   it('los enlaces de verificación y recuperación son públicos', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/verificacion?token=abc');

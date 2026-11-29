@@ -1,0 +1,132 @@
+<h1>Bandeja de reportes</h1>
+
+<form class="tarjeta seccion" [formGroup]="filtros" (ngSubmit)="buscar()" aria-label="Filtros de la bandeja">
+  <div class="rejilla">
+    <div class="campo">
+      <label for="filtro-texto">Buscar (folio o texto)</label>
+      <input id="filtro-texto" type="search" formControlName="texto" maxlength="100" />
+    </div>
+    <div class="campo">
+      <label for="filtro-estado">Estado</label>
+      <select id="filtro-estado" formControlName="estado">
+        <option value="">Todos</option>
+        @for (e of estados; track e[0]) {
+          <option [value]="e[0]">{{ e[1] }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="filtro-semaforo">Semáforo</label>
+      <select id="filtro-semaforo" formControlName="semaforo">
+        <option value="">Todos</option>
+        @for (s of semaforos; track s[0]) {
+          <option [value]="s[0]">{{ s[1] }}</option>
+        }
+      </select>
+    </div>
+    @if (esCoordinacion()) {
+      <div class="campo">
+        <label for="filtro-area">Área</label>
+        <select id="filtro-area" formControlName="areaId">
+          <option value="">Todas</option>
+          @for (a of areas.value() ?? []; track a.id) {
+            <option [value]="a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </div>
+    }
+    <div class="campo">
+      <label for="filtro-categoria">Categoría</label>
+      <select id="filtro-categoria" formControlName="categoriaId">
+        <option value="">Todas</option>
+        @for (g of gruposCategorias(); track g.categoria.id) {
+          <optgroup [label]="g.categoria.nombre">
+            <option [value]="g.categoria.id">{{ g.categoria.nombre }} (general)</option>
+            @for (s of g.subcategorias; track s.id) {
+              <option [value]="s.id">{{ s.nombre }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="filtro-desde">Desde</label>
+      <input id="filtro-desde" type="date" formControlName="desde" />
+    </div>
+    <div class="campo">
+      <label for="filtro-hasta">Hasta</label>
+      <input id="filtro-hasta" type="date" formControlName="hasta" />
+    </div>
+  </div>
+  <div class="acciones">
+    <button class="boton" type="submit">Filtrar</button>
+    <button class="boton-secundario" type="button" (click)="limpiar()">Quitar filtros</button>
+  </div>
+</form>
+
+@if (error(); as mensaje) {
+  <p class="aviso-error" role="alert">{{ mensaje }}</p>
+} @else if (resultado.hasValue()) {
+  @let pagina = resultado.value();
+  <p class="ayuda" role="status">{{ pagina.totalElementos }} reporte(s).</p>
+  @if (pagina.contenido.length) {
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Folio</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Semáforo</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Área</th>
+            <th scope="col">Último cambio</th>
+            <th scope="col">Marcas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of pagina.contenido; track r.folio) {
+            <tr>
+              <td><a [routerLink]="['/institucional/reportes', r.folio]">{{ r.folio }}</a></td>
+              <td>{{ ESTADOS[r.estado] }}</td>
+              <td><taan-semaforo [valor]="r.semaforo" /></td>
+              <td>{{ r.categoria ?? 'Sin clasificar' }}</td>
+              <td>{{ r.area ?? 'Sin área' }}</td>
+              <td>{{ r.fechaUltimoEstado | date: 'short' }}</td>
+              <td>
+                @if (r.posibleContenidoNoValido) {
+                  <span class="insignia insignia-alerta">Posible contenido no válido</span>
+                }
+                @if (r.reabierto) {
+                  <span class="insignia">Reabierto</span>
+                }
+                @if (r.contadorDuplicados > 0) {
+                  <span class="insignia">{{ r.contadorDuplicados }} duplicado(s)</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (pagina.totalPaginas > 1) {
+      <nav class="acciones" aria-label="Páginas">
+        <button class="boton-secundario" type="button" [disabled]="pagina.pagina === 0" (click)="irAPagina(pagina.pagina - 1)">
+          Anterior
+        </button>
+        <span>Página {{ pagina.pagina + 1 }} de {{ pagina.totalPaginas }}</span>
+        <button
+          class="boton-secundario"
+          type="button"
+          [disabled]="pagina.pagina + 1 >= pagina.totalPaginas"
+          (click)="irAPagina(pagina.pagina + 1)"
+        >
+          Siguiente
+        </button>
+      </nav>
+    }
+  } @else {
+    <p class="tarjeta">No hay reportes con estos filtros.</p>
+  }
+} @else {
+  <p role="status">Cargando reportes…</p>
+}

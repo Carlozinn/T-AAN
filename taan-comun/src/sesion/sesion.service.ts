@@ -25,6 +25,14 @@ export class SesionService {
     this.estado.set(sesion);
   }
 
+  /** Cambia datos de la sesión vigente (p. ej. tras sustituir la credencial temporal). */
+  actualizar(cambios: Partial<Sesion>): void {
+    const actual = this.estado();
+    if (actual) {
+      this.iniciar({ ...actual, ...cambios });
+    }
+  }
+
   /**
    * Renueva el accessToken una sola vez aunque varias peticiones lo pidan a la vez.
    * Si el backend rechaza el refreshToken (4xx), la sesión local se borra.

@@ -35,6 +35,13 @@ describe('SesionService', () => {
     expect(localStorage.getItem('taan.sesion')).toBeNull();
   });
 
+  it('actualizar cambia datos de la sesión vigente y los guarda', () => {
+    servicio.iniciar({ ...SESION, rol: 'coordinacion', requiereCambioPassword: true });
+    servicio.actualizar({ requiereCambioPassword: false });
+    expect(servicio.sesion()?.requiereCambioPassword).toBe(false);
+    expect(JSON.parse(localStorage.getItem('taan.sesion')!).requiereCambioPassword).toBe(false);
+  });
+
   it('descartar borra la sesión local sin llamar al backend', () => {
     servicio.iniciar(SESION);
     servicio.descartar();

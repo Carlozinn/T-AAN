@@ -1,17 +1,80 @@
 import { Routes } from '@angular/router';
 
+import { MarcoInstitucional } from '../../compartido/marco-institucional';
+import { credencialGuard } from '../../core/auth/credencial.guard';
 import { rolGuard } from '../../core/auth/rol.guard';
 
 /**
- * Panel institucional (personal de área y coordinación). El guard va en el grupo protegido, no en
- * /institucional, para que /institucional/acceso quede público. Pantallas a crear:
- * - acceso y cambio de contraseña (CU-04)
- * - bandeja: lista con filtros y semáforo (CU-05)
- * - detalle-reporte: validar, rechazar, duplicado, asignar, atender, resolver, redirigir, señalar
- *   (CU-06, CU-07, CU-08, CU-09, CU-17, CU-21, CU-26)
- * - estadisticas: indicadores e informes (CU-10)
- * - configuracion (solo coordinación): áreas, personal, semáforo y plantilla (CU-12, CU-13, CU-22)
+ * Panel institucional (personal de área y coordinación). /institucional/acceso es público; lo demás
+ * exige el rol y, con credencial temporal, solo permite cambiar la contraseña.
  */
 export const INSTITUCIONAL_ROUTES: Routes = [
-  { path: '', canActivate: [rolGuard('personal_area', 'coordinacion')], children: [] },
+  {
+    path: 'acceso',
+    title: 'Acceso institucional · T’AAN',
+    data: { institucional: true },
+    loadComponent: () => import('../publico/acceso/acceso').then((m) => m.Acceso),
+  },
+  {
+    path: '',
+    component: MarcoInstitucional,
+    canActivate: [rolGuard('personal_area', 'coordinacion')],
+    children: [
+      {
+        path: 'password',
+        title: 'Cambiar contraseña · T’AAN',
+        loadComponent: () => import('./cambio-password/cambio-password').then((m) => m.CambioPassword),
+      },
+      {
+        path: '',
+        canActivateChild: [credencialGuard('/institucional/password')],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'bandeja' },
+          {
+            path: 'bandeja',
+            title: 'Bandeja · T’AAN',
+            loadComponent: () => import('./bandeja/bandeja').then((m) => m.Bandeja),
+          },
+          {
+            path: 'reportes/:folio',
+            title: 'Reporte · T’AAN',
+            loadComponent: () => import('./detalle-reporte/detalle-institucional').then((m) => m.DetalleInstitucional),
+          },
+          {
+            path: 'estadisticas',
+            title: 'Estadísticas · T’AAN',
+            loadComponent: () => import('./estadisticas/estadisticas').then((m) => m.Estadisticas),
+          },
+          {
+            path: 'configuracion',
+            canActivate: [rolGuard('coordinacion')],
+            loadComponent: () => import('./configuracion/marco-configuracion').then((m) => m.MarcoConfiguracion),
+            children: [
+              { path: '', pathMatch: 'full', redirectTo: 'areas' },
+              {
+                path: 'areas',
+                title: 'Áreas · T’AAN',
+                loadComponent: () => import('./configuracion/areas').then((m) => m.Areas),
+              },
+              {
+                path: 'personal',
+                title: 'Personal · T’AAN',
+                loadComponent: () => import('./configuracion/personal').then((m) => m.Personal),
+              },
+              {
+                path: 'semaforo',
+                title: 'Semáforo · T’AAN',
+                loadComponent: () => import('./configuracion/semaforo-config').then((m) => m.SemaforoConfig),
+              },
+              {
+                path: 'correspondencia',
+                title: 'Correspondencia · T’AAN',
+                loadComponent: () => import('./configuracion/correspondencia').then((m) => m.Correspondencia),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 ];

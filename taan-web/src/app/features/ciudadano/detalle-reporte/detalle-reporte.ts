@@ -10,15 +10,9 @@ import { CanalExterno, MotivoRechazo, ReportesCiudadanosService } from '@taan/co
 import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
+import { MOTIVOS_RECHAZO } from '@taan/comun/textos/catalogos';
 import { ErrorCampo } from '../../../compartido/error-campo';
 import { Historial } from '../historial/historial';
-
-const MOTIVOS_RECHAZO: Record<MotivoRechazo, string> = {
-  no_corresponde: 'El reporte no corresponde a los servicios de esta institución.',
-  informacion_insuficiente: 'La información no fue suficiente para atenderlo.',
-  ya_atendido: 'El problema ya había sido atendido.',
-  no_servicio_publico: 'El problema no corresponde a un servicio público.',
-};
 
 /**
  * Detalle de un reporte propio (CU-02, CU-03, CU-23). Es el destino de los enlaces que el backend

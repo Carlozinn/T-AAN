@@ -1,0 +1,125 @@
+<h1>Zonas de cobertura</h1>
+
+@if (accion.error(); as mensaje) {
+  <p class="aviso-error" role="alert">{{ mensaje }}</p>
+}
+@if (accion.listo()) {
+  <p class="aviso-exito" role="status">Cambios guardados.</p>
+}
+
+<section class="tarjeta seccion" aria-labelledby="titulo-form-zona">
+  <h2 id="titulo-form-zona">{{ editando() ? 'Editar ' + editando()!.nombre : 'Nueva zona' }}</h2>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <div class="rejilla">
+      <div class="campo">
+        <label for="zona-nombre">Nombre</label>
+        <input id="zona-nombre" formControlName="nombre" />
+        <taan-error-campo [control]="formulario.controls.nombre" />
+      </div>
+      <div class="campo">
+        <label for="zona-receptora">Organización receptora por defecto</label>
+        <select id="zona-receptora" formControlName="organizacionReceptoraId">
+          <option value="">Elige una organización</option>
+          @for (o of organizaciones.value() ?? []; track o.id) {
+            <option [value]="o.id">{{ o.nombre }}</option>
+          }
+        </select>
+        <taan-error-campo [control]="formulario.controls.organizacionReceptoraId" />
+      </div>
+    </div>
+
+    <fieldset class="campo">
+      <legend>Delimitación</legend>
+      <p class="ayuda">
+        Traza el polígono tocando sus vértices en el mapa, o pega un GeoJSON (Polygon o MultiPolygon, longitud primero).
+        @if (editando()) {
+          Si no cambias la delimitación, se conserva la actual.
+        }
+      </p>
+      <taan-mapa-zonas #mapa [zonas]="otrasZonas()" [(geometria)]="geometria" [trazando]="trazando()" />
+      <div class="acciones">
+        @if (!trazando()) {
+          <button class="boton-secundario" type="button" (click)="iniciarTrazo()">Trazar en el mapa</button>
+        } @else {
+          <span class="ayuda" aria-live="polite">{{ mapa.vertices().length }} vértice(s). Toca el mapa para agregar más.</span>
+          <button class="boton-secundario" type="button" [disabled]="!mapa.vertices().length" (click)="mapa.deshacer()">
+            Deshacer último vértice
+          </button>
+          <button class="boton-secundario" type="button" (click)="trazando.set(false)">Terminar trazo</button>
+        }
+        <button class="boton-secundario" type="button" (click)="mapa.borrar()">Borrar delimitación</button>
+      </div>
+      <div class="campo">
+        <label for="zona-geojson">Importar GeoJSON</label>
+        <textarea id="zona-geojson" rows="3" [formControl]="textoGeoJson"></textarea>
+        @if (avisoGeoJson(); as aviso) {
+          <span class="error-campo">{{ aviso }}</span>
+        }
+        <div>
+          <button class="boton-secundario" type="button" (click)="importar()">Usar este GeoJSON</button>
+        </div>
+      </div>
+      @if (intento() && !geometria() && !editando()) {
+        <span class="error-campo">Traza o importa la delimitación de la zona.</span>
+      }
+    </fieldset>
+
+    <div class="acciones">
+      <button class="boton" type="submit" [disabled]="accion.enviando()">{{ editando() ? 'Guardar cambios' : 'Crear zona' }}</button>
+      @if (editando()) {
+        <button class="boton-secundario" type="button" (click)="nueva()">Cancelar</button>
+      }
+    </div>
+  </form>
+</section>
+
+<div class="tabla-contenedor">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Zona</th>
+        <th scope="col">Receptora por defecto</th>
+        <th scope="col">Organizaciones con cobertura</th>
+        <th scope="col">Estado</th>
+        <th scope="col"><span class="ayuda">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (zona of zonas.value() ?? []; track zona.id) {
+        <tr>
+          <td>{{ zona.nombre }}</td>
+          <td>{{ nombreOrganizacion(zona.organizacionReceptoraId) }}</td>
+          <td>
+            @if (coberturaDe()?.id === zona.id) {
+              <fieldset class="lista-casillas">
+                <legend class="ayuda">Organizaciones con cobertura en {{ zona.nombre }}</legend>
+                @for (o of organizaciones.value() ?? []; track o.id) {
+                  <label>
+                    <input type="checkbox" [checked]="cobertura().has(o.id)" (change)="marcar(o.id, $any($event.target).checked)" />
+                    {{ o.nombre }}
+                  </label>
+                }
+                <div class="acciones">
+                  <button class="boton" type="button" (click)="guardarCobertura(zona)">Guardar cobertura</button>
+                  <button class="boton-secundario" type="button" (click)="coberturaDe.set(null)">Cancelar</button>
+                </div>
+              </fieldset>
+            } @else {
+              @for (id of zona.organizacionesConCobertura; track id; let ultimo = $last) {
+                {{ nombreOrganizacion(id) }}{{ ultimo ? '' : ', ' }}
+              } @empty {
+                Ninguna
+              }
+            }
+          </td>
+          <td>{{ zona.activa ? 'Activa' : 'Inactiva' }}</td>
+          <td class="acciones">
+            <button class="boton-enlace" type="button" (click)="editar(zona)">Editar</button>
+            <button class="boton-enlace" type="button" (click)="editarCobertura(zona)">Cobertura</button>
+            <button class="boton-enlace" type="button" (click)="cambiarActiva(zona)">{{ zona.activa ? 'Desactivar' : 'Activar' }}</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

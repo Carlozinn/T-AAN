@@ -18,6 +18,11 @@ const MAX_FOTOS = 3;
 const MAX_BYTES_FOTO = 5 * 1024 * 1024;
 const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const TELEFONO = /^[0-9]{10}$/;
+/**
+ * Precisión mínima aceptable de la ubicación del dispositivo. En computadoras el navegador suele
+ * estimarla por IP, con errores de kilómetros: entonces se pide marcar el lugar en el mapa.
+ */
+const PRECISION_MAXIMA_M = 500;
 /** Espera tras mover el marcador antes de consultar la cobertura. */
 export const ESPERA_COBERTURA_MS = 400;
 
@@ -98,6 +103,14 @@ export class NuevoReporte {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         this.buscandoUbicacion.set(false);
+        if (coords.accuracy > PRECISION_MAXIMA_M) {
+          const distancia =
+            coords.accuracy >= 1000 ? `${Math.round(coords.accuracy / 1000)} km` : `${Math.round(coords.accuracy)} m`;
+          this.avisoUbicacion.set(
+            `Tu dispositivo solo dio una ubicación aproximada (con un margen de ${distancia}). Marca en el mapa el lugar exacto del problema.`,
+          );
+          return;
+        }
         this.ubicacion.set({ latitud: coords.latitude, longitud: coords.longitude });
       },
       () => {

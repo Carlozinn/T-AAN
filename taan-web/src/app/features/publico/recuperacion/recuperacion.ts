@@ -8,6 +8,7 @@ import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { ErrorCampo } from '../../../compartido/error-campo';
+import { VerPassword } from '../../../compartido/ver-password';
 
 /**
  * Recuperación de contraseña ciudadana (CU-04 FA-01). Sin token se pide el enlace; con el token
@@ -15,7 +16,7 @@ import { ErrorCampo } from '../../../compartido/error-campo';
  */
 @Component({
   selector: 'taan-recuperacion',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './recuperacion.html',
 })

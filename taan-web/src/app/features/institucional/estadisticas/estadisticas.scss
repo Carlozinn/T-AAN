@@ -1,0 +1,39 @@
+.indicadores {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+.cifra {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tablas {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+.numero {
+  text-align: right;
+}
+
+.formatos {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 1.25rem;
+
+  legend {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+}

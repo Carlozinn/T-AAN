@@ -1,41 +1,16 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, effect, inject, signal } from '@angular/core';
-import { AbstractControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Observable, finalize } from 'rxjs';
 
 import { CuentaCiudadanaService } from '@taan/comun/api';
 import { PerfilCiudadano, describirSuspension } from '@taan/comun/cuenta/perfil-ciudadano';
-import { leerApiError } from '@taan/comun/errores/api-error';
-import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
-import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
+import { Accion } from '../../../compartido/accion';
 import { ErrorCampo } from '../../../compartido/error-campo';
+import { distintaDe } from '../../../compartido/validadores';
+import { VerPassword } from '../../../compartido/ver-password';
 
 const CONFIRMACION = 'ELIMINAR';
-
-/** Estado de cada sección del perfil: guardando, resultado y error. */
-class Accion {
-  readonly enviando = signal(false);
-  readonly listo = signal(false);
-  readonly error = signal<string | null>(null);
-
-  ejecutar<T>(peticion: Observable<T>, formulario: FormGroup, alTerminar: (r: T) => void): void {
-    this.enviando.set(true);
-    this.listo.set(false);
-    this.error.set(null);
-    peticion.pipe(finalize(() => this.enviando.set(false))).subscribe({
-      next: (respuesta) => {
-        this.listo.set(true);
-        alTerminar(respuesta);
-      },
-      error: (e) => {
-        const error = leerApiError(e);
-        marcarErroresDeCampo(formulario, error);
-        this.error.set(mensajeDeError(error));
-      },
-    });
-  }
-}
 
 /**
  * Perfil ciudadano (CU-25): corregir nombre, teléfono y avisos por correo, ver el estado de la
@@ -43,7 +18,7 @@ class Accion {
  */
 @Component({
   selector: 'taan-perfil',
-  imports: [ReactiveFormsModule, ErrorCampo],
+  imports: [ReactiveFormsModule, ErrorCampo, VerPassword],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
@@ -63,7 +38,7 @@ export class Perfil {
   });
   protected readonly password = this.fb.group({
     passwordActual: ['', Validators.required],
-    nuevaPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    nuevaPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72), distintaDe('passwordActual')]],
   });
   protected readonly eliminacion = this.fb.group({
     confirmacion: ['', [Validators.required, (c: AbstractControl) => (c.value === CONFIRMACION ? null : { confirmacion: true })]],
@@ -98,6 +73,7 @@ export class Perfil {
   }
 
   protected cambiarPassword(): void {
+    this.password.controls.nuevaPassword.updateValueAndValidity();
     if (this.password.invalid) {
       this.password.markAllAsTouched();
       return;

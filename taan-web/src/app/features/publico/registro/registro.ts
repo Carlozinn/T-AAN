@@ -9,6 +9,7 @@ import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { Captcha } from '../../../compartido/captcha';
 import { ErrorCampo } from '../../../compartido/error-campo';
+import { VerPassword } from '../../../compartido/ver-password';
 import { ReenvioVerificacion } from '../../../compartido/reenvio-verificacion';
 
 /**
@@ -17,7 +18,7 @@ import { ReenvioVerificacion } from '../../../compartido/reenvio-verificacion';
  */
 @Component({
   selector: 'taan-registro',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion, VerPassword],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registro.html',
 })

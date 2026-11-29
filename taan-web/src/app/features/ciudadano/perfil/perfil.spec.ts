@@ -88,6 +88,16 @@ describe('Perfil', () => {
     expect(texto(fixture)).toContain('Tu contraseña se actualizó.');
   });
 
+  it('la nueva contraseña debe ser distinta de la actual', async () => {
+    await crear();
+    escribir(fixture, '#password-actual', 'misma-123');
+    escribir(fixture, '#nueva-password', 'misma-123');
+    enviar('#password-actual');
+    await fixture.whenStable();
+    expect(texto(fixture)).toContain('La nueva contraseña debe ser distinta de la actual.');
+    backend().expectNone(`${BASE}/ciudadano/password`);
+  });
+
   it('las cuentas de Google no tienen cambio de contraseña', async () => {
     await crear({ ...PERFIL, metodoAcceso: 'google' });
     expect(fixture.nativeElement.querySelector('#password-actual')).toBeNull();

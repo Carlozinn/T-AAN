@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup } from '@angular/forms';
 
-import { leerApiError } from './api-error';
+import { leerApiError, leerApiErrorDeBlob } from './api-error';
 import { marcarErroresDeCampo } from './errores-formulario';
 import { mensajeDeError } from './mensajes-error';
 
@@ -20,6 +20,17 @@ describe('leerApiError', () => {
   it('acepta el error envuelto como cause, como lo entrega resource.error()', () => {
     const envuelto = new Error('envuelto', { cause: respuesta(404, { codigo: 'NO_ENCONTRADO', mensaje: '' }) });
     expect(leerApiError(envuelto)).toMatchObject({ estado: 404, codigo: 'NO_ENCONTRADO' });
+  });
+});
+
+describe('leerApiErrorDeBlob', () => {
+  it('lee el código de un error que llegó como Blob (descargas)', async () => {
+    const cuerpo = new Blob([JSON.stringify({ codigo: 'VALIDACION', mensaje: 'Periodo inválido.' })]);
+    expect(await leerApiErrorDeBlob(respuesta(400, cuerpo))).toMatchObject({ estado: 400, codigo: 'VALIDACION' });
+  });
+
+  it('si el Blob no es JSON devuelve un error genérico con el estado', async () => {
+    expect(await leerApiErrorDeBlob(respuesta(500, new Blob(['<html>'])))).toMatchObject({ estado: 500, codigo: 'ERROR' });
   });
 });
 

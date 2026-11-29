@@ -76,3 +76,46 @@ input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--
 
 // Campo trampa (honeypot, RNF-022): invisible para personas y lectores de pantalla.
 .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+// Panel institucional y consola: pantallas más anchas, tablas y filtros.
+.contenedor-ancho { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+select {
+  font: inherit;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  background: var(--color-superficie);
+  width: 100%;
+}
+.rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); align-items: end; }
+.tabla-contenedor { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--color-superficie); }
+th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--color-borde); vertical-align: top; }
+th { font-size: 0.9rem; color: var(--color-suave); }
+.insignia {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #e4e7eb;
+  margin-right: 0.25rem;
+}
+.insignia-alerta { background: #fdecea; color: var(--color-error); }
+.seccion { margin-bottom: 1.25rem; }
+.seccion > h2:first-child { margin-top: 0; }
+.boton-peligro {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--color-error);
+  background: var(--color-error);
+  color: #fff;
+  cursor: pointer;
+}
+.boton-peligro:disabled { opacity: 0.6; cursor: wait; }
+.boton-enlace { font: inherit; background: none; border: 0; padding: 0; color: var(--color-primario); text-decoration: underline; cursor: pointer; }
+.lista-casillas { border: 0; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.lista-casillas label { display: flex; gap: 0.5rem; align-items: center; font-weight: normal; }
+.otro-acceso { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-borde); }

@@ -18,13 +18,13 @@ const DESCRIPCION = 'La lámpara de la esquina no enciende desde hace una semana
 
 const esperarCobertura = () => new Promise((r) => setTimeout(r, ESPERA_COBERTURA_MS + 50));
 
-function simularGps(permitido: boolean): void {
+function simularGps(permitido: boolean, precision = 20): void {
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
     value: {
       getCurrentPosition: (ok: PositionCallback, falla: PositionErrorCallback) =>
         permitido
-          ? ok({ coords: { latitude: 18.85, longitude: -97.06 } } as GeolocationPosition)
+          ? ok({ coords: { latitude: 18.85, longitude: -97.06, accuracy: precision } } as GeolocationPosition)
           : falla({ code: 1 } as GeolocationPositionError),
     },
   });
@@ -97,6 +97,18 @@ describe('NuevoReporte', () => {
     await crear(PERFIL, { dentro: false });
     expect(texto(fixture)).toContain('T’AAN todavía no opera en esta ubicación. Si es una emergencia, llama al 911.');
     expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(true);
+  });
+
+  it('con una ubicación imprecisa (p. ej. por IP en una computadora) no la usa y pide marcar el lugar', async () => {
+    simularGps(true, 25_000);
+    fixture = TestBed.createComponent(NuevoReporte);
+    TestBed.tick();
+    backend().expectOne(`${BASE}/ciudadano/perfil`).flush(PERFIL);
+    await esperarCobertura();
+    backend().expectNone((r) => r.url.includes('/cobertura'));
+    await fixture.whenStable();
+    expect(texto(fixture)).toContain('con un margen de 25 km');
+    expect(texto(fixture)).toContain('Marca en el mapa el lugar exacto');
   });
 
   it('sin permiso de ubicación pide marcarla en el mapa', async () => {

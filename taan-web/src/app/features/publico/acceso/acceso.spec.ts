@@ -30,6 +30,26 @@ describe('Acceso', () => {
     TestBed.tick();
   }
 
+  it('permite mostrar y ocultar la contraseña', async () => {
+    const fixture = await crear();
+    const campo = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+    const boton = fixture.nativeElement.querySelector('taan-ver-password button') as HTMLButtonElement;
+    expect(campo.type).toBe('password');
+    boton.click();
+    await fixture.whenStable();
+    expect(campo.type).toBe('text');
+    expect(boton.getAttribute('aria-pressed')).toBe('true');
+    expect(boton.textContent).toContain('Ocultar');
+    boton.click();
+    expect(campo.type).toBe('password');
+  });
+
+  it('ofrece el acceso institucional para el personal', async () => {
+    const fixture = await crear();
+    const enlace = fixture.nativeElement.querySelector('a[href="/institucional/acceso"]') as HTMLAnchorElement;
+    expect(enlace.textContent).toContain('Entra al panel institucional');
+  });
+
   it('sin datos marca los campos y no llama al backend', async () => {
     const fixture = await crear();
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
@@ -57,6 +77,47 @@ describe('Acceso', () => {
     await entrar(fixture);
     backend().expectOne(`${BASE}/auth/ciudadanos/sesion`).flush(SESION);
     expect(navegar).toHaveBeenCalledWith('/reportar');
+  });
+
+  describe('modo institucional', () => {
+    async function entrarInstitucional(rol: Sesion['rol'], volver?: string) {
+      const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      const fixture = TestBed.createComponent(Acceso);
+      fixture.componentRef.setInput('institucional', true);
+      if (volver) {
+        fixture.componentRef.setInput('volver', volver);
+      }
+      await fixture.whenStable();
+      await entrar(fixture);
+      backend().expectOne(`${BASE}/auth/institucional/sesion`).flush({ ...SESION, rol });
+      return { navegar, fixture };
+    }
+
+    it('usa el endpoint institucional y no ofrece registro ni recuperación ciudadana', async () => {
+      const { fixture } = await entrarInstitucional('coordinacion');
+      expect(texto(fixture)).toContain('Acceso institucional');
+      expect(texto(fixture)).not.toContain('Crea una');
+      expect(texto(fixture)).toContain('Pide a la coordinación');
+      expect(fixture.nativeElement.querySelector('a[href="/acceso"]')).not.toBeNull();
+    });
+
+    it('cada rol va a su sección', async () => {
+      expect((await entrarInstitucional('personal_area')).navegar).toHaveBeenCalledWith('/institucional');
+    });
+
+    it('el administrador va a la consola', async () => {
+      expect((await entrarInstitucional('administrador')).navegar).toHaveBeenCalledWith('/admin');
+    });
+
+    it('vuelve a la página pedida solo si es de su sección', async () => {
+      expect((await entrarInstitucional('coordinacion', '/institucional/reportes/F-1')).navegar).toHaveBeenCalledWith(
+        '/institucional/reportes/F-1',
+      );
+    });
+
+    it('ignora un destino de otra sección', async () => {
+      expect((await entrarInstitucional('personal_area', '/admin/zonas')).navegar).toHaveBeenCalledWith('/institucional');
+    });
   });
 
   it('después de eliminar la cuenta lo confirma', async () => {

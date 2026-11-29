@@ -74,26 +74,32 @@
       <form [formGroup]="password" (ngSubmit)="cambiarPassword()" novalidate>
         <div class="campo">
           <label for="password-actual">Contraseña actual</label>
-          <input
-            id="password-actual"
-            type="password"
-            formControlName="passwordActual"
-            autocomplete="current-password"
-            aria-describedby="password-actual-error"
-            [attr.aria-invalid]="password.controls.passwordActual.touched && password.controls.passwordActual.invalid"
-          />
+          <taan-ver-password>
+            <input
+              #campo
+              id="password-actual"
+              type="password"
+              formControlName="passwordActual"
+              autocomplete="current-password"
+              aria-describedby="password-actual-error"
+              [attr.aria-invalid]="password.controls.passwordActual.touched && password.controls.passwordActual.invalid"
+            />
+          </taan-ver-password>
           <taan-error-campo id="password-actual-error" [control]="password.controls.passwordActual" />
         </div>
         <div class="campo">
           <label for="nueva-password">Nueva contraseña</label>
-          <input
-            id="nueva-password"
-            type="password"
-            formControlName="nuevaPassword"
-            autocomplete="new-password"
-            aria-describedby="nueva-password-ayuda nueva-password-error"
-            [attr.aria-invalid]="password.controls.nuevaPassword.touched && password.controls.nuevaPassword.invalid"
-          />
+          <taan-ver-password>
+            <input
+              #campo
+              id="nueva-password"
+              type="password"
+              formControlName="nuevaPassword"
+              autocomplete="new-password"
+              aria-describedby="nueva-password-ayuda nueva-password-error"
+              [attr.aria-invalid]="password.controls.nuevaPassword.touched && password.controls.nuevaPassword.invalid"
+            />
+          </taan-ver-password>
           <p id="nueva-password-ayuda" class="ayuda">Al menos 8 caracteres.</p>
           <taan-error-campo id="nueva-password-error" [control]="password.controls.nuevaPassword" />
         </div>

@@ -10,14 +10,20 @@
 
 
 /**
- * Campos opcionales.
+ * Campos opcionales. Un campo ausente o null no cambia; la cadena vacía borra los de texto opcionales.
  */
 export interface AreaActualizacion { 
     nombre?: string;
+    /**
+     * Ausente o null = sin cambio; cadena vacía = borrar.
+     */
     telefonoPublico?: string | null;
+    /**
+     * Ausente o null = sin cambio; cadena vacía = borrar.
+     */
     correoPublico?: string | null;
     /**
-     * Cadena vacía para borrarlas.
+     * Ausente o null = sin cambio; cadena vacía = borrarlas.
      */
     funciones?: string | null;
     activa?: boolean;

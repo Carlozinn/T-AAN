@@ -16,6 +16,7 @@
       @if (error(); as mensaje) {
         <p class="aviso-error" role="alert">{{ mensaje }}</p>
       }
+      <taan-acceso-google separador="o crea tu cuenta con tu correo" (sesion)="entrarConGoogle($event)" />
       <form [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
         <div class="campo">
           <label for="nombre">Nombre</label>

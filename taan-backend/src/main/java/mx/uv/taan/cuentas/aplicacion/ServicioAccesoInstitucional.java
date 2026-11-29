@@ -44,19 +44,28 @@ public class ServicioAccesoInstitucional {
         usuario.registrarAcceso();
         intentos.registrarExitoso(origenIp, null, usuario.getId());
         return SesionEmitida.paraInstitucional(
-                tokens.emitirSesion(usuario.getId(), usuario.getRol()),
+                tokens.emitirSesion(usuario.getId(), usuario.getRol(), usuario.isCredencialTemporal()),
                 usuario.getRol(), usuario.isCredencialTemporal());
     }
 
-    /** Cambio de contraseña (CU-04): valida la actual y apaga la credencial temporal. */
+    /**
+     * Cambio de contraseña (CU-04): valida la actual, exige que la nueva sea distinta y apaga la
+     * credencial temporal. Devuelve tokens nuevos de la misma sesión, ya sin la marca temporal; las
+     * demás sesiones de la cuenta caen en su siguiente refresco.
+     */
     @Transactional
-    public void cambiarPassword(long usuarioId, String passwordActual, String nuevaPassword) {
+    public SesionEmitida cambiarPassword(long usuarioId, String sid, String passwordActual, String nuevaPassword) {
         Usuario usuario = usuarios.findById(usuarioId)
                 .orElseThrow(() -> new ReglaNegocioException(401, "NO_AUTENTICADO", "Vuelve a iniciar sesión."));
         if (!passwordEncoder.matches(passwordActual, usuario.getPasswordHash())) {
             throw new ReglaNegocioException(400, "PASSWORD_ACTUAL_INCORRECTA",
                     "La contraseña actual no coincide.");
         }
+        if (passwordEncoder.matches(nuevaPassword, usuario.getPasswordHash())) {
+            throw ServicioAccesoCiudadano.passwordIgualActual();
+        }
         usuario.cambiarPassword(passwordEncoder.encode(nuevaPassword));
+        return SesionEmitida.paraInstitucional(
+                tokens.renovarSesion(usuario.getId(), usuario.getRol(), false, sid), usuario.getRol(), false);
     }
 }

@@ -68,7 +68,7 @@ public class ReportesCiudadanoController {
                                @AuthenticationPrincipal Jwt sesion, HttpServletRequest peticion) {
         DatosNuevoReporte d = leerDatos(datos);
         NuevoReporte nuevo = new NuevoReporte(d.descripcion(), d.ubicacion().latitud(), d.ubicacion().longitud(),
-                d.origen(), d.campoAuxiliar());
+                d.origen(), d.campoAuxiliar(), d.captchaToken());
         return registro.registrar(idDe(sesion), nuevo, fotos, peticion.getRemoteAddr(), peticion.getHeader("User-Agent"));
     }
 

@@ -2,7 +2,10 @@ package mx.uv.taan.cuentas.infraestructura;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -69,20 +72,46 @@ public class ServicioTokens {
     public record TokenValido(long id, Rol rol) {
     }
 
+    /** Refresco válido: identidad, sesión a la que pertenece y cuándo se emitió (iat). */
+    public record TokenSesion(long id, Rol rol, String sid, Instant emitidoEn) {
+    }
+
     /** Contenido de un enlace de recuperación válido. */
     public record TokenRecuperacion(long id, String huella) {
     }
 
+    /** Inicio de sesión: abre una sesión nueva (sid nuevo). */
     public ParDeTokens emitirSesion(long id, Rol rol) {
+        return emitirSesion(id, rol, false);
+    }
+
+    public ParDeTokens emitirSesion(long id, Rol rol, boolean credencialTemporal) {
+        return renovarSesion(id, rol, credencialTemporal, UUID.randomUUID().toString());
+    }
+
+    /**
+     * Par nuevo de una sesión existente (refresco o cambio de contraseña): conserva el sid para
+     * que cerrar la sesión invalide también lo emitido después.
+     */
+    public ParDeTokens renovarSesion(long id, Rol rol, boolean credencialTemporal, String sid) {
+        Map<String, Object> acceso = new HashMap<>(Map.of(JwtTaan.CLAIM_SESION, sid));
+        if (credencialTemporal) {
+            acceso.put(JwtTaan.CLAIM_CREDENCIAL_TEMPORAL, true);
+        }
         return new ParDeTokens(
-                emitir(id, rol, JwtTaan.TIPO_ACCESO, vigenciaAcceso, null),
-                emitir(id, rol, JwtTaan.TIPO_REFRESCO, vigenciaRefresco, null),
+                emitir(id, rol, JwtTaan.TIPO_ACCESO, vigenciaAcceso, acceso),
+                emitir(id, rol, JwtTaan.TIPO_REFRESCO, vigenciaRefresco, Map.of(JwtTaan.CLAIM_SESION, sid)),
                 vigenciaAcceso.toSeconds());
+    }
+
+    /** Lo que vive un refresco: hasta entonces debe recordarse una sesión cerrada. */
+    public Duration vigenciaRefresco() {
+        return vigenciaRefresco;
     }
 
     /** Token que viaja en el enlace de verificación del correo (CU-24). */
     public String emitirVerificacion(long ciudadanoId) {
-        return emitir(ciudadanoId, Rol.ciudadano, JwtTaan.TIPO_VERIFICACION, vigenciaVerificacion, null);
+        return emitir(ciudadanoId, Rol.ciudadano, JwtTaan.TIPO_VERIFICACION, vigenciaVerificacion, Map.of());
     }
 
     /**
@@ -90,7 +119,8 @@ public class ServicioTokens {
      * contraseña actual: al cambiarla, cualquier enlace anterior deja de coincidir.
      */
     public String emitirRecuperacion(long ciudadanoId, String huella) {
-        return emitir(ciudadanoId, Rol.ciudadano, JwtTaan.TIPO_RECUPERACION, vigenciaRecuperacion, huella);
+        return emitir(ciudadanoId, Rol.ciudadano, JwtTaan.TIPO_RECUPERACION, vigenciaRecuperacion,
+                Map.of(CLAIM_HUELLA, huella));
     }
 
     /**
@@ -101,6 +131,17 @@ public class ServicioTokens {
         return decodificar(token, tipoEsperado).map(jwt -> new TokenValido(
                 Long.parseLong(jwt.getSubject()),
                 Rol.valueOf(jwt.getClaimAsString(JwtTaan.CLAIM_ROL))));
+    }
+
+    /** Refresco válido y con sesión; los emitidos antes de existir el sid ya no sirven. */
+    public Optional<TokenSesion> validarRefresco(String token) {
+        return decodificar(token, JwtTaan.TIPO_REFRESCO)
+                .filter(jwt -> jwt.getClaimAsString(JwtTaan.CLAIM_SESION) != null && jwt.getIssuedAt() != null)
+                .map(jwt -> new TokenSesion(
+                        Long.parseLong(jwt.getSubject()),
+                        Rol.valueOf(jwt.getClaimAsString(JwtTaan.CLAIM_ROL)),
+                        jwt.getClaimAsString(JwtTaan.CLAIM_SESION),
+                        jwt.getIssuedAt()));
     }
 
     public Optional<TokenRecuperacion> validarRecuperacion(String token) {
@@ -120,7 +161,7 @@ public class ServicioTokens {
         }
     }
 
-    private String emitir(long id, Rol rol, String tipo, Duration vigencia, String huella) {
+    private String emitir(long id, Rol rol, String tipo, Duration vigencia, Map<String, Object> extra) {
         Instant ahora = Instant.now();
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .subject(Long.toString(id))
@@ -128,9 +169,7 @@ public class ServicioTokens {
                 .expiresAt(ahora.plus(vigencia))
                 .claim(JwtTaan.CLAIM_ROL, rol.name())
                 .claim(JwtTaan.CLAIM_TIPO, tipo);
-        if (huella != null) {
-            claims.claim(CLAIM_HUELLA, huella);
-        }
+        extra.forEach(claims::claim);
         JwsHeader cabecera = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(cabecera, claims.build())).getTokenValue();
     }

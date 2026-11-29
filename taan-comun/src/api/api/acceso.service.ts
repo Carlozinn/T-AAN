@@ -122,15 +122,16 @@ export class AccesoService extends BaseService {
 
     /**
      * Cambiar contraseña institucional
+     * Apaga la credencial temporal y devuelve tokens nuevos de la misma sesión, ya sin la marca temporal. Las demás sesiones de la cuenta dejan de refrescarse (RF-031). Invalido: PASSWORD_ACTUAL_INCORRECTA o PASSWORD_IGUAL_ACTUAL (la nueva debe ser distinta de la actual).
      * @endpoint put /auth/institucional/password
      * @param cambioPassword 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Sesion>;
+    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Sesion>>;
+    public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Sesion>>;
     public cambiarPasswordInstitucional(cambioPassword: CambioPassword, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (cambioPassword === null || cambioPassword === undefined) {
             throw new Error('Required parameter cambioPassword was null or undefined when calling cambiarPasswordInstitucional.');
@@ -175,7 +176,7 @@ export class AccesoService extends BaseService {
 
         let localVarPath = `/auth/institucional/password`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('put', `${basePath}${localVarPath}`,
+        return this.httpClient.request<Sesion>('put', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: cambioPassword,
@@ -191,6 +192,7 @@ export class AccesoService extends BaseService {
 
     /**
      * Cerrar sesión
+     * Cierra la sesión en el servidor (RF-031). El token de acceso y el refresco de esa sesión dejan de servir de inmediato; las sesiones de otros dispositivos siguen activas.
      * @endpoint post /auth/cierre
      * @param cierreSesion 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -458,7 +460,7 @@ export class AccesoService extends BaseService {
 
     /**
      * Renovar el token de acceso
-     * NoProcesable: REFRESCO_INVALIDO (el refreshToken venció, no es válido o la cuenta ya no está activa); hay que volver a iniciar sesión.
+     * Conserva la sesión (claim sid). NoProcesable: REFRESCO_INVALIDO (el refreshToken venció o no es válido, la sesión se cerró, la cuenta ya no está activa, o el token es anterior al último cambio, recuperación o restablecimiento de la contraseña); hay que volver a iniciar sesión.
      * @endpoint post /auth/refresco
      * @param refrescoSesion 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

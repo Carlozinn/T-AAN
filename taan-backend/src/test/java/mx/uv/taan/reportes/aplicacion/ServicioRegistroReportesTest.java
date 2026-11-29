@@ -7,7 +7,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -27,9 +26,11 @@ import org.springframework.web.multipart.MultipartFile;
 import mx.uv.taan.administracion.aplicacion.CoberturaVista;
 import mx.uv.taan.administracion.aplicacion.ServicioZonas;
 import mx.uv.taan.archivos.aplicacion.ServicioArchivos;
+import mx.uv.taan.comun.error.LimiteExcedidoException;
 import mx.uv.taan.comun.error.ReglaNegocioException;
 import mx.uv.taan.cuentas.aplicacion.CondicionCiudadano;
 import mx.uv.taan.cuentas.aplicacion.ServicioPerfilCiudadano;
+import mx.uv.taan.cuentas.aplicacion.VerificadorCaptcha;
 import mx.uv.taan.reportes.dominio.OrigenReporte;
 import mx.uv.taan.reportes.dominio.Reporte;
 import mx.uv.taan.reportes.infraestructura.HistorialReporteRepository;
@@ -48,6 +49,7 @@ class ServicioRegistroReportesTest {
     private ServicioZonas zonas;
     private ServicioArchivos archivos;
     private ApplicationEventPublisher eventos;
+    private VerificadorCaptcha captcha;
     private ServicioRegistroReportes servicio;
 
     @BeforeEach
@@ -58,6 +60,8 @@ class ServicioRegistroReportesTest {
         zonas = mock(ServicioZonas.class);
         archivos = mock(ServicioArchivos.class);
         eventos = mock(ApplicationEventPublisher.class);
+        captcha = mock(VerificadorCaptcha.class);
+        when(envios.situacion(IP, CIUDADANO)).thenReturn(new RegistroEnvios.Situacion(RegistroEnvios.Nivel.LIBRE, 0));
         SecuenciaFolios folios = mock(SecuenciaFolios.class);
         when(folios.siguiente()).thenReturn("TAAN-2026-000001");
         when(reportes.save(any())).thenAnswer(i -> {
@@ -68,7 +72,7 @@ class ServicioRegistroReportesTest {
         when(perfiles.condicionParaReportar(CIUDADANO)).thenReturn(cuentaEnRegla());
         when(zonas.cobertura(anyDouble(), anyDouble())).thenReturn(new CoberturaVista(true, "Cabecera"));
         servicio = new ServicioRegistroReportes(reportes, mock(HistorialReporteRepository.class), folios, envios,
-                perfiles, zonas, archivos, eventos);
+                perfiles, zonas, archivos, eventos, captcha);
     }
 
     @Test
@@ -140,19 +144,68 @@ class ServicioRegistroReportesTest {
     }
 
     @Test
-    void elLimiteSeRevisaAntesDeGuardar() {
-        org.mockito.Mockito.doThrow(new mx.uv.taan.comun.error.LimiteExcedidoException(3600, "x"))
-                .when(envios).asegurarDentroDelLimite(eq(IP), eq(CIUDADANO), anyString());
+    void alSuperarElLimiteSinVerificacionPideElCaptchaYNoGuarda() {
+        enLimite(RegistroEnvios.Nivel.VERIFICAR);
 
-        assertThrows(ReglaNegocioException.class,
+        LimiteExcedidoException error = assertThrows(LimiteExcedidoException.class,
                 () -> servicio.registrar(CIUDADANO, nuevo(null), List.of(), IP, "JUnit"));
 
+        assertEquals("VERIFICACION_REQUERIDA", error.getCodigo());
+        assertEquals(429, error.getEstadoHttp());
+        assertTrue(error.getMessage().contains("911"));
+        verify(envios).registrarRechazo(IP, CIUDADANO, "JUnit", "rechazado_limite");
+        verify(captcha, never()).esValido(anyString());
         verify(reportes, never()).save(any());
     }
 
+    @Test
+    void alSuperarElLimiteUnCaptchaInvalidoNoRegistraElReporte() {
+        enLimite(RegistroEnvios.Nivel.VERIFICAR);
+        when(captcha.esValido("token-malo")).thenReturn(false);
+
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> servicio.registrar(CIUDADANO, nuevo(null, "token-malo"), List.of(), IP, "JUnit"));
+
+        assertEquals("CAPTCHA_INVALIDO", error.getCodigo());
+        verify(envios).registrarRechazo(IP, CIUDADANO, "JUnit", "rechazado_captcha");
+        verify(reportes, never()).save(any());
+    }
+
+    @Test
+    void alSuperarElLimiteUnCaptchaValidoPermiteRegistrar() {
+        enLimite(RegistroEnvios.Nivel.VERIFICAR);
+        when(captcha.esValido("token-bueno")).thenReturn(true);
+
+        ReporteCreado creado = servicio.registrar(CIUDADANO, nuevo(null, "token-bueno"), List.of(), IP, "JUnit");
+
+        assertEquals("TAAN-2026-000001", creado.folio());
+        verify(envios).registrarAceptado(IP, CIUDADANO, "JUnit", 100L);
+    }
+
+    @Test
+    void alLlegarAlLimiteDeBloqueoNoRegistraNiConCaptcha() {
+        enLimite(RegistroEnvios.Nivel.BLOQUEADO);
+
+        LimiteExcedidoException error = assertThrows(LimiteExcedidoException.class,
+                () -> servicio.registrar(CIUDADANO, nuevo(null, "token-bueno"), List.of(), IP, "JUnit"));
+
+        assertEquals("LIMITE_EXCEDIDO", error.getCodigo());
+        assertEquals(3600, error.getReintentarEnSegundos());
+        verify(captcha, never()).esValido(anyString());
+        verify(reportes, never()).save(any());
+    }
+
+    private void enLimite(RegistroEnvios.Nivel nivel) {
+        when(envios.situacion(IP, CIUDADANO)).thenReturn(new RegistroEnvios.Situacion(nivel, 3600));
+    }
+
     private static NuevoReporte nuevo(String campoAuxiliar) {
+        return nuevo(campoAuxiliar, null);
+    }
+
+    private static NuevoReporte nuevo(String campoAuxiliar, String captchaToken) {
         return new NuevoReporte("Hay un bache enorme frente a la escuela primaria", 18.85, -97.06,
-                OrigenReporte.web, campoAuxiliar);
+                OrigenReporte.web, campoAuxiliar, captchaToken);
     }
 
     private static CondicionCiudadano cuentaEnRegla() {

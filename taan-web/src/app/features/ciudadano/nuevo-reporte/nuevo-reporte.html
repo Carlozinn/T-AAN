@@ -114,6 +114,16 @@
       <input id="campo-auxiliar" formControlName="campoAuxiliar" tabindex="-1" autocomplete="off" />
     </div>
 
+    @if (verificacionRequerida()) {
+      <div class="campo">
+        <p class="ayuda">Por seguridad, completa esta verificación para enviar el reporte.</p>
+        <taan-captcha (token)="captchaToken.set($event)" />
+        @if (intentoEnvio() && !captchaToken()) {
+          <span class="error-campo">Completa la verificación para continuar.</span>
+        }
+      </div>
+    }
+
     <button class="boton" type="submit" [disabled]="enviando() || fueraDeCobertura()">
       {{ enviando() ? 'Enviando…' : 'Enviar reporte' }}
     </button>

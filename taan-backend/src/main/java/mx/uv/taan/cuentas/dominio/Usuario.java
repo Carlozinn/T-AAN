@@ -64,6 +64,13 @@ public class Usuario {
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 
+    /**
+     * Último cambio de contraseña o de credencial. Al refrescar se rechazan los tokens emitidos
+     * antes: así cambiar la contraseña cierra las demás sesiones (RF-031).
+     */
+    @Column(name = "credenciales_cambiadas_en")
+    private Instant credencialesCambiadasEn;
+
     protected Usuario() {
         // Requerido por JPA.
     }
@@ -96,12 +103,14 @@ public class Usuario {
     public void cambiarPassword(String nuevoHash) {
         this.passwordHash = nuevoHash;
         this.credencialTemporal = false;
+        this.credencialesCambiadasEn = Instant.now();
     }
 
     /** Asigna una nueva credencial temporal (CU-12: restablecimiento por la coordinación). */
     public void restablecerCredencial(String hashTemporal) {
         this.passwordHash = hashTemporal;
         this.credencialTemporal = true;
+        this.credencialesCambiadasEn = Instant.now();
     }
 
     public void cambiarNombre(String nombre) {
@@ -159,6 +168,10 @@ public class Usuario {
 
     public boolean isCredencialTemporal() {
         return credencialTemporal;
+    }
+
+    public Instant getCredencialesCambiadasEn() {
+        return credencialesCambiadasEn;
     }
 
     public boolean isActivo() {

@@ -78,7 +78,8 @@ CREATE TYPE resultado_envio AS ENUM (
   'rechazado_limite',
   'rechazado_verificacion',
   'rechazado_honeypot',
-  'rechazado_suspension'
+  'rechazado_suspension',
+  'rechazado_captcha'
 );
 
 CREATE TYPE formato_informe AS ENUM ('pdf', 'hoja_calculo');
@@ -141,6 +142,7 @@ CREATE TABLE usuario (
   activo              boolean NOT NULL DEFAULT true,
   ultimo_acceso       timestamptz,
   creado_en           timestamptz NOT NULL DEFAULT now(),
+  credenciales_cambiadas_en timestamptz,
   FOREIGN KEY (area_id, organizacion_id) REFERENCES area (id, organizacion_id),
   CHECK (
     (rol = 'administrador'  AND organizacion_id IS NULL     AND area_id IS NULL) OR
@@ -251,6 +253,7 @@ CREATE TABLE ciudadano (
   suspendida_hasta  timestamptz,
   creado_en         timestamptz NOT NULL DEFAULT now(),
   actualizado_en    timestamptz NOT NULL DEFAULT now(),
+  credenciales_cambiadas_en timestamptz,
   CHECK (
     (metodo_acceso = 'google' AND google_sub IS NOT NULL AND password_hash IS NULL) OR
     (metodo_acceso = 'correo' AND password_hash IS NOT NULL)
@@ -564,3 +567,12 @@ COMMIT;
 --   SELECT z.nombre FROM zona_cobertura z
 --   WHERE ST_Contains(z.geometria, ST_SetSRID(ST_MakePoint(-97.06, 18.85), 4326));
 -- ---------------------------------------------------------------------
+
+-- Cierre de sesión en el servidor (RF-031): solo se recuerdan las sesiones cerradas hasta que
+-- vence su último refresco. credenciales_cambiadas_en (usuario y ciudadano) rechaza al refrescar
+-- los tokens emitidos antes del último cambio de contraseña.
+CREATE TABLE sesion_cerrada (
+  sid        varchar(64) PRIMARY KEY,
+  expira_en  timestamptz NOT NULL
+);
+CREATE INDEX ix_sesion_cerrada_expira ON sesion_cerrada (expira_en);

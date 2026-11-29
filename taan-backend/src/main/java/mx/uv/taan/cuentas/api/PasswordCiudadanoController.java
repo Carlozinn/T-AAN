@@ -1,16 +1,16 @@
 package mx.uv.taan.cuentas.api;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import mx.uv.taan.comun.seguridad.JwtTaan;
 import mx.uv.taan.cuentas.api.dto.CambioPasswordSolicitud;
 import mx.uv.taan.cuentas.aplicacion.ServicioAccesoCiudadano;
+import mx.uv.taan.cuentas.aplicacion.SesionEmitida;
 
 /**
  * Cambio de contraseña de la cuenta ciudadana (CU-25, RF-012). Solo cuentas de correo;
@@ -27,10 +27,9 @@ public class PasswordCiudadanoController {
     }
 
     @PutMapping("/ciudadano/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cambiarPassword(@Valid @RequestBody CambioPasswordSolicitud solicitud,
-                                @AuthenticationPrincipal Jwt sesion) {
-        acceso.cambiarPassword(Long.parseLong(sesion.getSubject()),
+    public SesionEmitida cambiarPassword(@Valid @RequestBody CambioPasswordSolicitud solicitud,
+                                         @AuthenticationPrincipal Jwt sesion) {
+        return acceso.cambiarPassword(Long.parseLong(sesion.getSubject()), sesion.getClaimAsString(JwtTaan.CLAIM_SESION),
                 solicitud.passwordActual(), solicitud.nuevaPassword());
     }
 }

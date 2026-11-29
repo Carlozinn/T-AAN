@@ -15,6 +15,7 @@ import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
+import { AccesoGoogle } from '../../../compartido/acceso-google';
 import { ErrorCampo } from '../../../compartido/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
 import { destinoSeguro } from '../../../core/auth/rutas-acceso';
@@ -25,7 +26,7 @@ import { destinoSeguro } from '../../../core/auth/rutas-acceso';
  */
 @Component({
   selector: 'taan-acceso',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword, AccesoGoogle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './acceso.html',
 })
@@ -60,16 +61,18 @@ export class Acceso {
       ? this.auth.iniciarSesionInstitucional(credenciales)
       : this.auth.iniciarSesionCiudadano(credenciales);
     acceso.pipe(finalize(() => this.enviando.set(false))).subscribe({
-      next: (sesion) => {
-        this.sesion.iniciar(sesion);
-        this.router.navigateByUrl(this.destino(sesion));
-      },
+      next: (sesion) => this.entrarCon(sesion),
       error: (e) => {
         const error = leerApiError(e);
         marcarErroresDeCampo(this.formulario, error);
         this.error.set(mensajeDeError(error));
       },
     });
+  }
+
+  protected entrarCon(sesion: Sesion): void {
+    this.sesion.iniciar(sesion);
+    this.router.navigateByUrl(this.destino(sesion));
   }
 
   /** Cada rol vuelve solo a su sección; la credencial temporal la exige el guard de esa sección. */

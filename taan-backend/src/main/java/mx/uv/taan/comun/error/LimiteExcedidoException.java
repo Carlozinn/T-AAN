@@ -14,7 +14,12 @@ public class LimiteExcedidoException extends ReglaNegocioException {
     }
 
     public LimiteExcedidoException(long reintentarEnSegundos, String mensaje) {
-        super(429, "LIMITE_EXCEDIDO", mensaje);
+        this(reintentarEnSegundos, "LIMITE_EXCEDIDO", mensaje);
+    }
+
+    /** Con otro código de 429, p. ej. VERIFICACION_REQUERIDA (EX-06). */
+    public LimiteExcedidoException(long reintentarEnSegundos, String codigo, String mensaje) {
+        super(429, codigo, mensaje);
         this.reintentarEnSegundos = reintentarEnSegundos;
     }
 

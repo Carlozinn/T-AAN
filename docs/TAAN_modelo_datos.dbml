@@ -104,6 +104,7 @@ Enum resultado_envio {
   rechazado_verificacion
   rechazado_honeypot
   rechazado_suspension
+  rechazado_captcha
 }
 
 Enum formato_informe {
@@ -130,6 +131,7 @@ Table ciudadano {
   suspendida_hasta timestamptz [note: 'NULL con estado suspendida = indefinida (reincidencia)']
   creado_en timestamptz [not null, default: `now()`]
   actualizado_en timestamptz [not null, default: `now()`]
+  credenciales_cambiadas_en timestamptz [note: 'Último cambio o recuperación de la contraseña: al refrescar se rechazan tokens anteriores (RF-031)']
 
   Note: '''
   CHECK: metodo google implica google_sub no nulo y password_hash nulo;
@@ -226,6 +228,7 @@ Table usuario {
   activo boolean [not null, default: true]
   ultimo_acceso timestamptz
   creado_en timestamptz [not null, default: `now()`]
+  credenciales_cambiadas_en timestamptz [note: 'Último cambio o restablecimiento de la credencial (RF-031)']
 
   Note: '''
   Usuarios institucionales: personal de área, coordinación y administradores
@@ -489,4 +492,11 @@ TableGroup seguridad_y_auditoria {
   intento_acceso
   registro_envio
   informe_generado
+}
+
+Table sesion_cerrada {
+  sid varchar(64) [pk, note: 'Identificador de sesión (claim sid) cerrada por el usuario']
+  expira_en timestamptz [not null, note: 'Hasta cuándo puede existir un refresco de esa sesión']
+
+  Note: 'Cierre de sesión en el servidor (RF-031). Los tokens siguen siendo autocontenidos.'
 }

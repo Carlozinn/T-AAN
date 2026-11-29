@@ -19,6 +19,8 @@
 - Cada cambio bloquea el reporte con `bloquearPorFolio`, registra un evento público en el historial y, si hay justificación, una nota interna con `visible_ciudadano=false`.
 - Alcance: personal de área ve solo su área; coordinación toda su organización; fuera de alcance responde 404.
 - Errores con `ReglaNegocioException` y formato `ApiError` (código, mensaje, detalles).
+- Sesión: los tokens llevan `sid`; cerrar sesión lo registra en `sesion_cerrada`, y cambiar o restablecer
+  la contraseña hace que al refrescar se rechacen los tokens anteriores (`credenciales_cambiadas_en`).
 - Valores de enums en minúsculas en la API.
 - Documentos de referencia en `docs/`: `TAAN_API.yaml` (contrato), `Estados_TAAN.puml` (estados) y el documento maestro (`Documento_Maestro_TAAN.docx`).
 

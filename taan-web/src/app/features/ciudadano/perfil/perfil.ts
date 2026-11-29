@@ -78,9 +78,11 @@ export class Perfil {
       this.password.markAllAsTouched();
       return;
     }
-    this.cambioPassword.ejecutar(this.api.cambiarPasswordCiudadano(this.password.getRawValue()), this.password, () =>
-      this.password.reset(),
-    );
+    // Tokens nuevos de esta sesión: las demás sesiones de la cuenta se cierran en su siguiente refresco.
+    this.cambioPassword.ejecutar(this.api.cambiarPasswordCiudadano(this.password.getRawValue()), this.password, (nueva) => {
+      this.sesion.iniciar(nueva);
+      this.password.reset();
+    });
   }
 
   /** Eliminar la cuenta (RF-012): los reportes se conservan sin datos personales. */

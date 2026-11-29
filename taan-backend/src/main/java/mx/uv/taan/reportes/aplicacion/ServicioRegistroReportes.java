@@ -11,9 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import mx.uv.taan.administracion.aplicacion.ServicioZonas;
 import mx.uv.taan.archivos.aplicacion.ServicioArchivos;
+import mx.uv.taan.comun.error.LimiteExcedidoException;
 import mx.uv.taan.comun.error.ReglaNegocioException;
 import mx.uv.taan.cuentas.aplicacion.CondicionCiudadano;
 import mx.uv.taan.cuentas.aplicacion.ServicioPerfilCiudadano;
+import mx.uv.taan.cuentas.aplicacion.VerificadorCaptcha;
 import mx.uv.taan.reportes.dominio.HistorialReporte;
 import mx.uv.taan.reportes.dominio.Reporte;
 import mx.uv.taan.reportes.infraestructura.HistorialReporteRepository;
@@ -32,6 +34,10 @@ import mx.uv.taan.reportes.infraestructura.SecuenciaFolios;
 public class ServicioRegistroReportes {
 
     static final int MAX_FOTOS = 3;
+    private static final String MENSAJE_LIMITE = "Por seguridad, por ahora no podemos recibir más reportes desde "
+            + "tu cuenta. Podrás enviarlo más tarde; si es una emergencia, llama al 911.";
+    private static final String MENSAJE_VERIFICACION = "Por seguridad, confirma que no eres un robot para enviar "
+            + "este reporte. Lo que escribiste se conservó; si es una emergencia, llama al 911.";
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
             .withZone(ZoneId.of("America/Mexico_City"));
 
@@ -43,10 +49,12 @@ public class ServicioRegistroReportes {
     private final ServicioZonas zonas;
     private final ServicioArchivos archivos;
     private final ApplicationEventPublisher eventos;
+    private final VerificadorCaptcha captcha;
 
     public ServicioRegistroReportes(ReporteRepository reportes, HistorialReporteRepository historial,
                                     SecuenciaFolios folios, RegistroEnvios envios, ServicioPerfilCiudadano perfiles,
-                                    ServicioZonas zonas, ServicioArchivos archivos, ApplicationEventPublisher eventos) {
+                                    ServicioZonas zonas, ServicioArchivos archivos, ApplicationEventPublisher eventos,
+                                    VerificadorCaptcha captcha) {
         this.reportes = reportes;
         this.historial = historial;
         this.folios = folios;
@@ -55,6 +63,7 @@ public class ServicioRegistroReportes {
         this.zonas = zonas;
         this.archivos = archivos;
         this.eventos = eventos;
+        this.captcha = captcha;
     }
 
     @Transactional
@@ -87,7 +96,7 @@ public class ServicioRegistroReportes {
             throw new ReglaNegocioException(400, "VALIDACION", "Puedes adjuntar hasta " + MAX_FOTOS + " fotografías.");
         }
         // 4. Límite de envíos por cuenta y por origen (EX-06).
-        envios.asegurarDentroDelLimite(origenIp, ciudadanoId, agente);
+        asegurarLimite(origenIp, ciudadanoId, agente, datos.captchaToken());
         // 5. Cobertura: fuera de toda zona el reporte no se registra (EX-05, RF-037 punto 4).
         if (!zonas.cobertura(datos.latitud(), datos.longitud()).dentroDeCobertura()) {
             throw ReglaNegocioException.noProcesable("FUERA_DE_COBERTURA",
@@ -103,6 +112,35 @@ public class ServicioRegistroReportes {
 
         return new ReporteCreado(reporte.getFolio(), reporte.getEstado().valorBd(),
                 reporte.getEstado().textoCiudadano(), reporte.getCreadoEn());
+    }
+
+    /**
+     * EX-06: al superar el límite se pide una verificación adicional (CAPTCHA); sin ella o si falla,
+     * el reporte no se registra y lo capturado se conserva en el formulario. Al llegar al límite de
+     * bloqueo no se registra aunque la verificación sea válida. Los mensajes son preventivos (RNF-022).
+     */
+    private void asegurarLimite(String origenIp, long ciudadanoId, String agente, String captchaToken) {
+        RegistroEnvios.Situacion limite = envios.situacion(origenIp, ciudadanoId);
+        switch (limite.nivel()) {
+            case LIBRE -> {
+            }
+            case BLOQUEADO -> {
+                envios.registrarRechazo(origenIp, ciudadanoId, agente, "rechazado_limite");
+                throw new LimiteExcedidoException(limite.reintentarEnSegundos(), MENSAJE_LIMITE);
+            }
+            case VERIFICAR -> {
+                if (captchaToken == null || captchaToken.isBlank()) {
+                    envios.registrarRechazo(origenIp, ciudadanoId, agente, "rechazado_limite");
+                    throw new LimiteExcedidoException(limite.reintentarEnSegundos(), "VERIFICACION_REQUERIDA",
+                            MENSAJE_VERIFICACION);
+                }
+                if (!captcha.esValido(captchaToken)) {
+                    envios.registrarRechazo(origenIp, ciudadanoId, agente, "rechazado_captcha");
+                    throw new ReglaNegocioException(400, "CAPTCHA_INVALIDO",
+                            "No pudimos confirmar la verificación. Inténtalo de nuevo; lo que escribiste se conservó.");
+                }
+            }
+        }
     }
 
     private static String mensajeSuspension(CondicionCiudadano cuenta) {

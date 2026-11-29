@@ -62,9 +62,14 @@ taan/
    | `TAAN_ADMIN_PASSWORD`  | Primera vez | Contraseña inicial del administrador; solo se usa al crear la cuenta.  |
    | `DB_PORT`              | No          | Solo si tu base no está en el 5432 (ver paso 2).                       |
 
-   Las demás variables (`GEMINI_API_KEY`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`,
-   `TURNSTILE_SECRETO`, correo SMTP…) son opcionales en desarrollo: si están vacías, esa
-   función queda deshabilitada. Ver `taan-backend/src/main/resources/application.yml`.
+   Las demás variables (`GEMINI_API_KEY`, `GROQ_API_KEY`, correo SMTP…) son opcionales en
+   desarrollo: si están vacías, esa función queda deshabilitada. Ver
+   `taan-backend/src/main/resources/application.yml`. Dos van en pareja con
+   `taan-web/src/environments/environment.local.ts`:
+
+   - `GOOGLE_CLIENT_ID`: el mismo client ID que `googleClientId`; vacío = sin «Continuar con Google».
+   - `TURNSTILE_SECRETO`: la secret key de Turnstile, pareja de `turnstileSiteKey`; vacía = el
+     CAPTCHA se da por válido (solo para desarrollo).
 
 4. **Probar y arrancar**
 

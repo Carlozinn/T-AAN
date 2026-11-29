@@ -21,6 +21,10 @@ export interface DatosNuevoReporte {
      * Campo trampa (honeypot): debe llegar vacío.
      */
     campoAuxiliar?: string;
+    /**
+     * Verificación adicional (CAPTCHA); solo hace falta tras VERIFICACION_REQUERIDA (EX-06, RNF-022).
+     */
+    captchaToken?: string;
 }
 export namespace DatosNuevoReporte {
     export const OrigenEnum = {

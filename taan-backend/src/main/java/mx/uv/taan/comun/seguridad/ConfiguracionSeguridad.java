@@ -27,6 +27,7 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -75,7 +76,10 @@ public class ConfiguracionSeguridad {
             .oauth2ResourceServer(o -> o
                 .authenticationEntryPoint(sinSesion())
                 .accessDeniedHandler(sinPermiso())
-                .jwt(j -> j.jwtAuthenticationConverter(convertidorDeRoles())));
+                .jwt(j -> j.jwtAuthenticationConverter(convertidorDeRoles())))
+            .addFilterAfter(new FiltroCredencialTemporal(respuesta -> escribirSinFallar(respuesta, 403,
+                    "CREDENCIAL_TEMPORAL", "Tu contraseña es temporal: cámbiala para continuar.")),
+                    BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 
@@ -99,18 +103,26 @@ public class ConfiguracionSeguridad {
     }
 
     /**
-     * Decodificador del recurso protegido: además de firma y vigencia exige tipo = acceso,
-     * para que un refresco o un enlace de verificación jamás autentique una petición.
+     * Decodificador del recurso protegido: además de firma y vigencia exige tipo = acceso, para que
+     * un refresco o un enlace de verificación jamás autentique una petición, y una sesión (sid) que
+     * no se haya cerrado (RF-031).
      */
     @Bean
-    public JwtDecoder jwtDecoder(SecretKey claveJwt) {
+    public JwtDecoder jwtDecoder(SecretKey claveJwt, SesionesCerradas sesionesCerradas) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(claveJwt).macAlgorithm(MacAlgorithm.HS256).build();
         OAuth2TokenValidator<Jwt> soloAcceso = jwt ->
                 JwtTaan.TIPO_ACCESO.equals(jwt.getClaimAsString(JwtTaan.CLAIM_TIPO))
                         ? OAuth2TokenValidatorResult.success()
                         : OAuth2TokenValidatorResult.failure(
                                 new OAuth2Error("invalid_token", "No es un token de acceso", null));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), soloAcceso));
+        OAuth2TokenValidator<Jwt> sesionAbierta = jwt -> {
+            String sid = jwt.getClaimAsString(JwtTaan.CLAIM_SESION);
+            return sid != null && !sesionesCerradas.estaCerrada(sid)
+                    ? OAuth2TokenValidatorResult.success()
+                    : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Sesión cerrada", null));
+        };
+        decoder.setJwtValidator(
+                new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), soloAcceso, sesionAbierta));
         return decoder;
     }
 
@@ -141,6 +153,14 @@ public class ConfiguracionSeguridad {
     private AccessDeniedHandler sinPermiso() {
         return (peticion, respuesta, error) ->
                 escribir(respuesta, 403, "PROHIBIDO", "Tu cuenta no puede realizar esta operación.");
+    }
+
+    private void escribirSinFallar(HttpServletResponse respuesta, int estado, String codigo, String mensaje) {
+        try {
+            escribir(respuesta, estado, codigo, mensaje);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /**

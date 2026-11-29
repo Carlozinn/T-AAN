@@ -84,8 +84,9 @@ npm start              # http://localhost:4200 (el backend debe correr en http:/
 npm test               # pruebas unitarias (Vitest), incluidas las de taan-comun
 ```
 
-`environment.local.ts` guarda las claves públicas de navegador (por ahora la site key de Turnstile;
-la plantilla trae la clave de prueba de Cloudflare). No se sube al repositorio.
+`environment.local.ts` guarda las claves públicas de navegador: `turnstileSiteKey` (la plantilla trae
+la clave de prueba de Cloudflare) y `googleClientId` (vacío oculta «Continuar con Google»). Sus parejas
+en el backend son `TURNSTILE_SECRETO` y `GOOGLE_CLIENT_ID`. No se sube al repositorio.
 
 ## 4. App móvil (Ionic + Capacitor)
 

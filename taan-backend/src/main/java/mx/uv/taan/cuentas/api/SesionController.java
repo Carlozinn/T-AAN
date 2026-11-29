@@ -37,6 +37,7 @@ public class SesionController {
                        @AuthenticationPrincipal Jwt sesion) {
         sesiones.cerrar(Long.parseLong(sesion.getSubject()),
                 Rol.valueOf(sesion.getClaimAsString(JwtTaan.CLAIM_ROL)),
+                sesion.getClaimAsString(JwtTaan.CLAIM_SESION),
                 solicitud == null ? null : solicitud.tokenDispositivo());
     }
 }

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Sesion } from '@taan/comun/api';
 import { BASE, backend, error, proveedoresDePrueba, pulsar, texto } from '../../testing/utilidades';
 import { AccesoGoogle, GOOGLE_CLIENT_ID } from './acceso-google';
-import { Captcha } from './captcha';
+import { Captcha } from '@taan/comun/ui/captcha';
 
 const SESION: Sesion = { accessToken: 'a', refreshToken: 'r', expiraEn: 900, rol: 'ciudadano', requiereTelefono: true };
 

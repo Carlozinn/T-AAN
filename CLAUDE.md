@@ -44,6 +44,10 @@
 - Rutas que llegan por correo y deben existir: `/mis-reportes/:folio`, `/verificacion?token=`,
   `/recuperacion?token=`.
 - Claves públicas (Google client id, Turnstile site key) en `environment.local.ts`, ignorado por git.
+  La web y la app usan la site key real de Turnstile, pareja de `TURNSTILE_SECRETO`; la de prueba
+  (`1x00…AA`) solo pasa con la secret de prueba.
 - Mapas con Leaflet y teselas de OpenStreetMap, sin clave (`CONFIG_MAPA` en `taan-comun`); para producción
   con más tráfico solo se cambia la URL de teselas.
+- taan-app usa Ionic 9 (componentes standalone desde `@ionic/angular`). Los plugins de Capacitor se
+  envuelven en servicios de `core/nativo` para poder sustituirlos en las pruebas.
 - Cada pantalla o servicio con pruebas (`ng test`); compilar y probar antes de darlo por terminado.

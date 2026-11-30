@@ -3,8 +3,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AdministradorService, GeoJsonPoligono, Zona } from '@taan/comun/api';
-import { Accion } from '../../../compartido/accion';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { Accion } from '@taan/comun/ui/accion';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { MapaZonas } from './mapa-zonas';
 
 /** Acepta Polygon o MultiPolygon, solo o dentro de un Feature o FeatureCollection de un elemento. */

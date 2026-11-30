@@ -56,6 +56,7 @@ export class MapaUbicacion {
   private readonly config = inject(CONFIG_MAPA);
   private mapa: L.Map | undefined;
   private marcador: L.Marker | undefined;
+  private observador: ResizeObserver | undefined;
   /** Si el cambio vino del propio mapa, no se vuelve a centrar la vista. */
   private cambioDesdeMapa = false;
 
@@ -66,9 +67,17 @@ export class MapaUbicacion {
       L.tileLayer(teselas, { attribution: atribucion, maxZoom: 19 }).addTo(this.mapa);
       this.mapa.on('click', (e: L.LeafletMouseEvent) => this.marcarDesdeMapa(e.latlng));
       this.dibujar(this.ubicacion());
+      // En la app, Ionic anima la página al entrar: el mapa se vuelve a medir cuando cambia su tamaño.
+      if (typeof ResizeObserver !== 'undefined') {
+        this.observador = new ResizeObserver(() => this.mapa?.invalidateSize());
+        this.observador.observe(this.contenedor().nativeElement);
+      }
     });
     effect(() => this.dibujar(this.ubicacion()));
-    inject(DestroyRef).onDestroy(() => this.mapa?.remove());
+    inject(DestroyRef).onDestroy(() => {
+      this.observador?.disconnect();
+      this.mapa?.remove();
+    });
   }
 
   /** Coloca el marcador en el centro visible del mapa. */

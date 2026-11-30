@@ -7,7 +7,7 @@ import { AccesoService } from '@taan/comun/api';
 import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
 
 /**

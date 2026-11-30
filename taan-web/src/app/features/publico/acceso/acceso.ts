@@ -16,7 +16,7 @@ import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { AccesoGoogle } from '../../../compartido/acceso-google';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
 import { destinoSeguro } from '../../../core/auth/rutas-acceso';
 

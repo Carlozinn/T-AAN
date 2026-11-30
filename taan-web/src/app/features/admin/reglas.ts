@@ -4,8 +4,8 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AdministradorService, Regla } from '@taan/comun/api';
-import { Accion } from '../../compartido/accion';
-import { ErrorCampo } from '../../compartido/error-campo';
+import { Accion } from '@taan/comun/ui/accion';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 
 /**
  * Reglas de canalización (CU-16): zona + categoría → organización, con prioridad y vigencia. El

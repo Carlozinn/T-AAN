@@ -2,9 +2,9 @@ import { signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
 
-import { ApiError, leerApiError } from '@taan/comun/errores/api-error';
-import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
-import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
+import { ApiError, leerApiError } from '../errores/api-error';
+import { marcarErroresDeCampo } from '../errores/errores-formulario';
+import { mensajeDeError } from '../errores/mensajes-error';
 
 /**
  * Estado de una operación de la pantalla (enviando, listo, error). Los errores VALIDACION se

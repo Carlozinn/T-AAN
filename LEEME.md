@@ -84,36 +84,31 @@ npm start              # http://localhost:4200 (el backend debe correr en http:/
 npm test               # pruebas unitarias (Vitest), incluidas las de taan-comun
 ```
 
-`environment.local.ts` guarda las claves públicas de navegador: `turnstileSiteKey` (la plantilla trae
-la clave de prueba de Cloudflare) y `googleClientId` (vacío oculta «Continuar con Google»). Sus parejas
+`environment.local.ts` guarda las claves públicas de navegador: `turnstileSiteKey` (la site key real;
+la de prueba de Cloudflare solo pasa si el backend usa la secret de prueba) y `googleClientId` (vacío oculta «Continuar con Google»). Sus parejas
 en el backend son `TURNSTILE_SECRETO` y `GOOGLE_CLIENT_ID`. No se sube al repositorio.
 
-## 4. App móvil (Ionic + Capacitor)
+## 4. App móvil (Ionic + Capacitor, solo ciudadanos)
+
+La app ya es un proyecto Ionic 9 (Angular 22, la misma versión que la web) con Capacitor 8 y la
+plataforma Android en `taan-app/android`. Comparte `taan-comun` con la web y está en el mismo
+workspace de npm, así que `npm install` en la raíz basta.
 
 ```bash
-npm install -g @ionic/cli
-ionic start taan-app blank --type=angular --capacitor
 cd taan-app
-npm install @capacitor/geolocation @capacitor/camera @capacitor/push-notifications
+npm test              # pruebas (Vitest)
+npm start             # en el navegador, http://localhost:8100 (sin funciones nativas)
+npm run android       # compila, sincroniza con la red de desarrollo y abre Android Studio
 ```
 
-1. **Copia encima `src` y `capacitor.config.ts` de `taan-app/`** de este paquete.
-2. Agrega `taan-app` a `workspaces` en el `package.json` de la raíz y el alias
-   `"@taan/comun/*": ["../taan-comun/src/*"]` en su `tsconfig.json`. Usa la misma versión de
-   Angular que la web: si no, el código compartido cargaría dos copias de Angular.
-3. En `src/main.ts`, dentro de los `providers` de `bootstrapApplication`, registra el cliente y la
-   sesión compartidos: `provideHttpClient(withInterceptors([authInterceptor]))` y
-   `provideApi(environment.apiUrl)` (de `@taan/comun/sesion/auth.interceptor` y `@taan/comun/api`).
-4. Para probar en Android:
-
-   ```bash
-   ionic build
-   npx cap add android
-   npx cap open android
-   ```
-
-Las notificaciones push requieren además un proyecto de Firebase y su archivo
-`google-services.json`; eso corresponde al incremento 7.
+- `src/environments/environment.local.ts` (no se sube): `googleClientId` es el client ID **web** de
+  Google y `turnstileSiteKey` la site key real de Turnstile, la misma de la web.
+- Con `adb reverse tcp:8080 tcp:8080`, el emulador y el celular por USB ven el backend local en
+  `localhost:8080`. `npm run android` sincroniza con `TAAN_APP_DESARROLLO=1`, que permite esas
+  llamadas por http; una compilación de producción no lo lleva.
+- «Continuar con Google» en Android necesita un cliente OAuth tipo Android (paquete `mx.uv.taan` y el
+  SHA-1 de la keystore) en el mismo proyecto de Google Cloud que el client ID web.
+- Las notificaciones push requieren `taan-app/android/app/google-services.json` (no se sube).
 
 ## 5. Cliente de la API
 

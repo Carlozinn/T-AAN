@@ -5,8 +5,8 @@ import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } 
 import { Observable } from 'rxjs';
 
 import { AdministradorService, Senalamiento } from '@taan/comun/api';
-import { Accion } from '../../compartido/accion';
-import { ErrorCampo } from '../../compartido/error-campo';
+import { Accion } from '@taan/comun/ui/accion';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 
 type Decision = 'desestimar' | 'suspender' | 'levantar';
 

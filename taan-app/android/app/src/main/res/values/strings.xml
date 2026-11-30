@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">T\'AAN</string>
+    <string name="title_activity_main">T\'AAN</string>
+    <string name="package_name">mx.uv.taan</string>
+    <string name="custom_url_scheme">mx.uv.taan</string>
+</resources>

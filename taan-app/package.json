@@ -1,0 +1,44 @@
+{
+  "name": "taan-app",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "postinstall": "node -e \"try{require('fs').copyFileSync('src/environments/environment.local.ejemplo.ts','src/environments/environment.local.ts',1)}catch{}\"",
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test",
+    "android": "ng build --configuration development && node -e \"process.env.TAAN_APP_DESARROLLO='1';require('child_process').execSync('npx cap sync android',{stdio:'inherit'})\" && cap open android"
+  },
+  "private": true,
+  "packageManager": "npm@11.20.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/camera": "^8.2.7",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/geolocation": "^8.2.6",
+    "@capacitor/push-notifications": "^8.1.3",
+    "@capgo/capacitor-social-login": "^8.7.13",
+    "@ionic/angular": "^9.0.14",
+    "ionicons": "^8.1.1",
+    "leaflet": "^1.9.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@capacitor/cli": "^8.6.3",
+    "@types/leaflet": "^1.9.23",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  InjectionToken,
   afterNextRender,
   inject,
   output,
@@ -10,7 +11,6 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { environment } from '../../environments/environment';
 
 interface Turnstile {
   render(elemento: HTMLElement, opciones: object): string;
@@ -23,6 +23,12 @@ declare global {
     turnstile?: Turnstile;
   }
 }
+
+/** Site key pública de Turnstile; cada app la provee desde su environment.local.ts. */
+export const TURNSTILE_SITE_KEY = new InjectionToken<string>('TURNSTILE_SITE_KEY', {
+  providedIn: 'root',
+  factory: () => '',
+});
 
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let carga: Promise<Turnstile> | undefined;
@@ -61,6 +67,7 @@ export class Captcha {
   protected readonly sinCarga = signal(false);
 
   private readonly widget = viewChild.required<ElementRef<HTMLDivElement>>('widget');
+  private readonly siteKey = inject(TURNSTILE_SITE_KEY);
   private widgetId: string | undefined;
   private turnstile: Turnstile | undefined;
 
@@ -70,7 +77,7 @@ export class Captcha {
         .then((turnstile) => {
           this.turnstile = turnstile;
           this.widgetId = turnstile.render(this.widget().nativeElement, {
-            sitekey: environment.turnstileSiteKey,
+            sitekey: this.siteKey,
             language: 'es',
             callback: (token: string) => this.token.emit(token),
             'expired-callback': () => this.token.emit(null),

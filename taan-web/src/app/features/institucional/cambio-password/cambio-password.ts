@@ -3,10 +3,10 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 
 import { AccesoService } from '@taan/comun/api';
+import { distintaDe } from '@taan/comun/cuenta/validadores';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
-import { Accion } from '../../../compartido/accion';
-import { ErrorCampo } from '../../../compartido/error-campo';
-import { distintaDe } from '../../../compartido/validadores';
+import { Accion } from '@taan/comun/ui/accion';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
 
 /**

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { Captcha } from '../../../compartido/captcha';
+import { Captcha } from '@taan/comun/ui/captcha';
 import { BASE, backend, error, escribir, proveedoresDePrueba, texto } from '../../../../testing/utilidades';
 import { Registro } from './registro';
 

@@ -3,8 +3,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AjustesInstitucionalesService, Area } from '@taan/comun/api';
-import { Accion } from '../../../compartido/accion';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { Accion } from '@taan/comun/ui/accion';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 
 /**
  * Áreas de la organización (CU-12): nombre, contacto público y funciones. Las funciones son la

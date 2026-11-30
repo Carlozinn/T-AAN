@@ -4,9 +4,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AdministradorService, Categoria } from '@taan/comun/api';
-import { Accion } from '../../compartido/accion';
+import { Accion } from '@taan/comun/ui/accion';
 import { agruparCategorias } from '../../compartido/categorias';
-import { ErrorCampo } from '../../compartido/error-campo';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 
 /** Categorías y subcategorías (CU-14): la subcategoría es una categoría con categoría padre. */
 @Component({

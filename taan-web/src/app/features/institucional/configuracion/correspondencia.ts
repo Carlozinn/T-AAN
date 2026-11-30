@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
 
 import { AjustesInstitucionalesService, Correspondencia as Fila } from '@taan/comun/api';
-import { Accion } from '../../../compartido/accion';
+import { Accion } from '@taan/comun/ui/accion';
 
 const ORIGENES: Record<Fila.OrigenEnum, string> = {
   plantilla: 'Plantilla',

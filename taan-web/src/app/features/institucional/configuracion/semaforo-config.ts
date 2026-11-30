@@ -4,7 +4,7 @@ import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validatio
 
 import { AjustesInstitucionalesService, EstadoReporte, TiempoObjetivo } from '@taan/comun/api';
 import { ESTADOS } from '@taan/comun/textos/catalogos';
-import { Accion } from '../../../compartido/accion';
+import { Accion } from '@taan/comun/ui/accion';
 
 /** Únicos estados con tiempo objetivo según el contrato. */
 const CONFIGURABLES = ['recibido', 'validado', 'asignado', 'en_atencion', 'reabierto'] as const satisfies EstadoReporte[];

@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { EventoPublico } from '@taan/comun/api';
+import { EventoPublico } from '../api';
 
-/** Historial público de un reporte: solo los eventos visibles para el ciudadano. */
+/** Historial público de un reporte (web y app): solo los eventos visibles para el ciudadano. */
 @Component({
   selector: 'taan-historial',
   imports: [DatePipe],

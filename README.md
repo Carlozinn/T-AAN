@@ -17,10 +17,10 @@ taan/
 └── taan-app/             App móvil (Ionic + Angular + Capacitor)
 ```
 
-> **Estado actual:** `taan-backend/` está completo (incrementos 1 a 7). `taan-web/` es un proyecto
-> Angular ejecutable con acceso ciudadano por correo y «Mis reportes»; `taan-comun/` guarda el cliente
-> de la API y la sesión que comparten la web y la app. `taan-app/` contiene por ahora solo el código
-> propio de T'AAN; el proyecto completo se genera con Ionic CLI siguiendo `LEEME.md`.
+> **Estado actual:** `taan-backend/` está completo (incrementos 1 a 7). `taan-web/` es la web completa
+> (ciudadano, panel institucional, configuración y administración). `taan-app/` es la app Android
+> (Ionic + Capacitor) para ciudadanos, en construcción por etapas. `taan-comun/` guarda el cliente de
+> la API, la sesión y las piezas que comparten la web y la app.
 
 ## Requisitos
 

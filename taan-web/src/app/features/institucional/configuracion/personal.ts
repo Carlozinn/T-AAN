@@ -4,9 +4,9 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AjustesInstitucionalesService, CredencialTemporal, UsuarioInstitucional, UsuarioNuevo } from '@taan/comun/api';
-import { Accion } from '../../../compartido/accion';
+import { Accion } from '@taan/comun/ui/accion';
 import { CredencialTemporalAviso } from '../../../compartido/credencial-temporal';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 
 const ROLES: Record<string, string> = {
   personal_area: 'Personal de área',

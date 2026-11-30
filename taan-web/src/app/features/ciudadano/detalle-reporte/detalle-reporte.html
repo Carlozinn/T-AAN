@@ -1,9 +1,9 @@
 <p><a routerLink="/mis-reportes">← Mis reportes</a></p>
 
-@if (errorCarga(); as mensaje) {
+@if (detalle.errorCarga(); as mensaje) {
   <p class="aviso-error" role="alert">{{ mensaje }}</p>
-} @else if (reporte.hasValue()) {
-  @let r = reporte.value();
+} @else if (detalle.reporte.hasValue()) {
+  @let r = detalle.reporte.value();
   <h1>Folio {{ r.folio }}</h1>
   <p class="estado">{{ r.estadoTexto }}</p>
 
@@ -24,21 +24,21 @@
     }
   </dl>
 
-  @if (confirmado()) {
+  @if (detalle.confirmado()) {
     <p class="aviso-exito" role="status">Gracias por confirmar que el problema se resolvió.</p>
   }
-  @if (errorAccion(); as mensaje) {
+  @if (detalle.errorAccion(); as mensaje) {
     <p class="aviso-error" role="alert">{{ mensaje }}</p>
   }
 
-  @if (puedeResponder()) {
+  @if (detalle.puedeResponder()) {
     <section class="tarjeta" aria-labelledby="titulo-respuesta">
       <h2 id="titulo-respuesta">¿Se resolvió el problema?</h2>
       @if (r.reapertura?.venceEn; as vence) {
         <p class="ayuda">Si sigue igual, puedes reabrir el reporte una sola vez, hasta el {{ vence | date: 'longDate' }}.</p>
       }
-      @if (reabriendo()) {
-        <form [formGroup]="reapertura" (ngSubmit)="reabrir(r.folio)" novalidate>
+      @if (detalle.reabriendo()) {
+        <form [formGroup]="detalle.reapertura" (ngSubmit)="detalle.reabrir(r.folio)" novalidate>
           <div class="campo">
             <label for="motivo">¿Qué sigue sin resolverse?</label>
             <textarea
@@ -46,19 +46,19 @@
               rows="4"
               formControlName="motivo"
               aria-describedby="motivo-error"
-              [attr.aria-invalid]="reapertura.controls.motivo.touched && reapertura.controls.motivo.invalid"
+              [attr.aria-invalid]="detalle.reapertura.controls.motivo.touched && detalle.reapertura.controls.motivo.invalid"
             ></textarea>
-            <taan-error-campo id="motivo-error" [control]="reapertura.controls.motivo" />
+            <taan-error-campo id="motivo-error" [control]="detalle.reapertura.controls.motivo" />
           </div>
           <div class="acciones">
-            <button class="boton" type="submit" [disabled]="enviando()">Reabrir reporte</button>
-            <button class="boton-secundario" type="button" (click)="reabriendo.set(false)">Cancelar</button>
+            <button class="boton" type="submit" [disabled]="detalle.enviando()">Reabrir reporte</button>
+            <button class="boton-secundario" type="button" (click)="detalle.reabriendo.set(false)">Cancelar</button>
           </div>
         </form>
       } @else {
         <div class="acciones">
-          <button class="boton" type="button" [disabled]="enviando()" (click)="confirmar(r.folio)">Sí, se resolvió</button>
-          <button class="boton-secundario" type="button" (click)="reabriendo.set(true)">No, sigue igual</button>
+          <button class="boton" type="button" [disabled]="detalle.enviando()" (click)="detalle.confirmar(r.folio)">Sí, se resolvió</button>
+          <button class="boton-secundario" type="button" (click)="detalle.reabriendo.set(true)">No, sigue igual</button>
         </div>
       }
     </section>
@@ -67,7 +67,7 @@
   @if (r.rechazo; as rechazo) {
     <section class="aviso" aria-labelledby="titulo-rechazo">
       <h2 id="titulo-rechazo">Por qué no se atenderá</h2>
-      <p>{{ motivoRechazo(rechazo.motivo) }}</p>
+      <p>{{ detalle.motivoRechazo(rechazo.motivo) }}</p>
       @if (rechazo.texto) {
         <p>{{ rechazo.texto }}</p>
       }
@@ -106,7 +106,7 @@
             @if (canal.organizacion) {
               <strong>{{ canal.organizacion }}:</strong>
             }
-            @if (enlaceCanal(canal); as enlace) {
+            @if (detalle.enlaceCanal(canal); as enlace) {
               <a [href]="enlace" target="_blank" rel="noopener noreferrer">{{ canal.valor }}</a>
             } @else {
               {{ canal.valor }}

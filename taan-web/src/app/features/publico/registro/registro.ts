@@ -9,10 +9,10 @@ import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { AccesoGoogle } from '../../../compartido/acceso-google';
-import { Captcha } from '../../../compartido/captcha';
-import { ErrorCampo } from '../../../compartido/error-campo';
+import { Captcha } from '@taan/comun/ui/captcha';
+import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { VerPassword } from '../../../compartido/ver-password';
-import { ReenvioVerificacion } from '../../../compartido/reenvio-verificacion';
+import { ReenvioVerificacion } from '@taan/comun/ui/reenvio-verificacion';
 
 /**
  * Registro ciudadano con correo (CU-24): nombre, correo, contraseña, aviso de privacidad y

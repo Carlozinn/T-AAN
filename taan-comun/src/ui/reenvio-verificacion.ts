@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-import { AccesoService } from '@taan/comun/api';
-import { leerApiError } from '@taan/comun/errores/api-error';
-import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
+import { AccesoService } from '../api';
+import { leerApiError } from '../errores/api-error';
+import { mensajeDeError } from '../errores/mensajes-error';
 import { ErrorCampo } from './error-campo';
 
 /** Reenvía el enlace de verificación (CU-24). Si ya se conoce el correo, basta un botón. */

@@ -3,9 +3,10 @@ import { By } from '@angular/platform-browser';
 
 import { Perfil } from '@taan/comun/api';
 import { PerfilCiudadano } from '@taan/comun/cuenta/perfil-ciudadano';
-import { Captcha } from '../../../compartido/captcha';
+import { ESPERA_COBERTURA_MS } from '@taan/comun/reportes/flujo-reporte';
+import { Captcha } from '@taan/comun/ui/captcha';
 import { BASE, backend, error, escribir, proveedoresDePrueba, texto } from '../../../../testing/utilidades';
-import { ESPERA_COBERTURA_MS, NuevoReporte } from './nuevo-reporte';
+import { NuevoReporte } from './nuevo-reporte';
 
 const PERFIL: Perfil = {
   nombre: 'Ana',

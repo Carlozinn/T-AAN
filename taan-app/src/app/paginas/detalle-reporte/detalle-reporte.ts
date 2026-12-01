@@ -22,7 +22,7 @@ import { Historial } from '@taan/comun/ui/historial';
 
 /**
  * Detalle de un reporte propio (CU-02, CU-03, CU-23) en /mis-reportes/:folio, con la lógica de la web:
- * estado, quién lo atiende, fotos, historial y, si está resuelto, confirmar o reabrir una vez.
+ * estado, quién lo atiende, fotos, evidencia de la atención, historial y, si está resuelto, confirmar o reabrir una vez.
  */
 @Component({
   selector: 'taan-detalle-reporte',
@@ -74,6 +74,18 @@ import { Historial } from '@taan/comun/ui/historial';
         }
         @if (d.errorAccion(); as mensaje) {
           <p class="aviso-error" role="alert">{{ mensaje }}</p>
+        }
+
+        @if (r.evidenciasAtencion?.length) {
+          <section aria-labelledby="titulo-evidencia">
+            <h2 id="titulo-evidencia">Evidencia de la atención</h2>
+            <p class="ayuda">Fotografías que subió el área que atiende tu reporte.</p>
+            <div class="fotos">
+              @for (evidencia of r.evidenciasAtencion; track evidencia.id; let i = $index) {
+                <taan-img-protegida [archivoId]="evidencia.id" [alt]="'Evidencia ' + (i + 1) + ' de la atención'" />
+              }
+            </div>
+          </section>
         }
 
         @if (d.puedeResponder()) {

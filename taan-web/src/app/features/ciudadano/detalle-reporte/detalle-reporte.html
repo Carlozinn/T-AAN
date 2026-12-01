@@ -31,6 +31,18 @@
     <p class="aviso-error" role="alert">{{ mensaje }}</p>
   }
 
+  @if (r.evidenciasAtencion?.length) {
+    <section class="tarjeta" aria-labelledby="titulo-evidencia">
+      <h2 id="titulo-evidencia">Evidencia de la atención</h2>
+      <p class="ayuda">Fotografías que subió el área que atiende tu reporte.</p>
+      <div class="fotos">
+        @for (evidencia of r.evidenciasAtencion; track evidencia.id; let i = $index) {
+          <taan-img-protegida [archivoId]="evidencia.id" [alt]="'Evidencia ' + (i + 1) + ' de la atención'" />
+        }
+      </div>
+    </section>
+  }
+
   @if (detalle.puedeResponder()) {
     <section class="tarjeta" aria-labelledby="titulo-respuesta">
       <h2 id="titulo-respuesta">¿Se resolvió el problema?</h2>

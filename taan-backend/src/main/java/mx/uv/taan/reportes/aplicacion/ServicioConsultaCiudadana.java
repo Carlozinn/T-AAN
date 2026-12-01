@@ -96,7 +96,7 @@ public class ServicioConsultaCiudadana {
         return new ReporteDetalleCiudadano(r.getFolio(), estado.valorBd(), estado.textoCiudadano(),
                 nombresCategoria().get(r.getCategoriaVisibleId()), r.getCreadoEn(), r.getActualizadoEn(),
                 r.getDescripcion(), new ReporteDetalleCiudadano.Ubicacion(r.getLatitud(), r.getLongitud()),
-                archivos.fotosCiudadanas(r.getId()),
+                archivos.fotosCiudadanas(r.getId()), archivos.evidenciasAtencion(r.getId()),
                 organizacion.map(OrganizacionVista::nombre).orElse(null),
                 area.map(AreaVista::nombre).orElse(null),
                 eventos(r.getId()), rechazo, principal, canalesExternos, reapertura(r, organizacion));

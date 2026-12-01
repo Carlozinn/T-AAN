@@ -10,7 +10,8 @@ import mx.uv.taan.reportes.dominio.MotivoRechazo;
 /**
  * Esquema ReporteDetalleCiudadano del contrato (CU-02, CU-03). Los bloques rechazo,
  * reportePrincipal, canalesExternos y reapertura solo vienen llenos en el estado que les
- * corresponde; en los demás llegan como null. Nunca incluye datos del personal.
+ * corresponde; en los demás llegan como null. Nunca incluye datos del personal: la evidencia de
+ * atención (CU-18) solo lleva la referencia a cada archivo, sin quién la subió.
  */
 public record ReporteDetalleCiudadano(
         String folio,
@@ -22,6 +23,7 @@ public record ReporteDetalleCiudadano(
         String descripcion,
         Ubicacion ubicacion,
         List<ArchivoRef> fotos,
+        List<ArchivoRef> evidenciasAtencion,
         String organizacion,
         String area,
         List<EventoPublico> historial,

@@ -6,6 +6,7 @@ import { EdicionPerfil } from '@taan/comun/cuenta/edicion-perfil';
 import { PerfilCiudadano } from '@taan/comun/cuenta/perfil-ciudadano';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { BASE, backend, enviarFormulario, error, proveedoresDePrueba, pulsar, texto } from '../../../testing/utilidades';
+import { AvisosPush } from '../../core/avisos-push';
 import { Perfil } from './perfil';
 
 const PERFIL: PerfilApi = {
@@ -103,5 +104,16 @@ describe('Perfil (app)', () => {
     backend().expectOne(`${BASE}/auth/cierre`).flush(null, { status: 204, statusText: 'No Content' });
     expect(TestBed.inject(SesionService).autenticado()).toBe(false);
     expect(navegar).toHaveBeenCalledWith('/acceso', { replaceUrl: true });
+  });
+
+  it('salir da de baja este celular para los avisos push', async () => {
+    const avisos = TestBed.inject(AvisosPush);
+    avisos.token.set('token-fcm');
+    const fixture = await crear();
+    pulsar(fixture, 'Salir');
+    const cierre = backend().expectOne(`${BASE}/auth/cierre`);
+    expect(cierre.request.body).toEqual({ tokenDispositivo: 'token-fcm' });
+    cierre.flush(null, { status: 204, statusText: 'No Content' });
+    expect(avisos.token()).toBeNull();
   });
 });

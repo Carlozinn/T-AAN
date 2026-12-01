@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color del ícono de los avisos push en el panel de notificaciones (el azul del marcador del mapa). -->
+    <color name="taan_notificacion">#0B5CAD</color>
+</resources>

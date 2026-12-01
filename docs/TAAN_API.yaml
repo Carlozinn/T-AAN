@@ -3249,6 +3249,12 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/ArchivoRef'
+          evidenciasAtencion:
+            type: array
+            items:
+              $ref: '#/components/schemas/ArchivoRef'
+            description: Evidencia de atención que adjunta el personal (CU-18), separada de las fotos del
+              ciudadano (RF-023); vacía si no hay. No incluye la del reporte principal de un duplicado.
           organizacion:
             type: string
             nullable: true

@@ -30,6 +30,10 @@ export interface ReporteDetalleCiudadano {
     descripcion?: string;
     ubicacion?: Ubicacion;
     fotos?: Array<ArchivoRef>;
+    /**
+     * Evidencia de atención que adjunta el personal (CU-18), separada de las fotos del ciudadano (RF-023); vacía si no hay. No incluye la del reporte principal de un duplicado.
+     */
+    evidenciasAtencion?: Array<ArchivoRef>;
     organizacion?: string | null;
     area?: string | null;
     /**

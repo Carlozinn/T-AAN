@@ -145,4 +145,27 @@ describe('DetalleReporte', () => {
 
     expect(texto(fixture)).toContain('Ya confirmaste que este problema se resolvió');
   });
+  it('resuelto con evidencia: la muestra antes de preguntar si se resolvió', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:evidencia');
+    URL.revokeObjectURL = vi.fn();
+    backend()
+      .expectOne(URL_DETALLE)
+      .flush({ ...resuelto(), evidenciasAtencion: [{ id: 9, url: '/archivos/9', tipoMime: 'image/jpeg' }] });
+    // La imagen se pide al mostrarse; hasta responderla la pantalla no queda estable.
+    const imagen = await vi.waitFor(() => {
+      TestBed.tick();
+      return backend().expectOne(`${BASE}/archivos/9`);
+    });
+    imagen.flush(new Blob(['x'], { type: 'image/jpeg' }));
+    await fixture.whenStable();
+
+    expect(texto(fixture)).toContain('Evidencia de la atención');
+    expect(fixture.nativeElement.querySelector('img[alt="Evidencia 1 de la atención"]')).not.toBeNull();
+    expect(texto(fixture).indexOf('Evidencia de la atención')).toBeLessThan(texto(fixture).indexOf('¿Se resolvió el problema?'));
+  });
+
+  it('sin evidencia no muestra la sección', async () => {
+    await responder(resuelto());
+    expect(texto(fixture)).not.toContain('Evidencia de la atención');
+  });
 });

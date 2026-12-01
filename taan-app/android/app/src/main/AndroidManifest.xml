@@ -24,6 +24,14 @@
 
         </activity>
 
+        <!-- Ícono y color de los avisos push (Firebase); sin esto Android usa el ícono de la app y puede verse como un cuadro gris -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_taan" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/taan_notificacion" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -45,4 +53,6 @@
     <!-- Fotografía del reporte (@capacitor/camera); la cámara puede faltar en algunos equipos -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Avisos push del seguimiento (@capacitor/push-notifications, Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

@@ -15,6 +15,7 @@ import {
 import { EdicionPerfil } from '@taan/comun/cuenta/edicion-perfil';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
+import { AvisosPush } from '../../core/avisos-push';
 
 /**
  * Perfil (CU-25), con la lógica de la web: datos de la cuenta, aviso de suspensión, cambio de
@@ -155,9 +156,14 @@ import { ErrorCampo } from '@taan/comun/ui/error-campo';
 export class Perfil {
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly avisos = inject(AvisosPush);
   protected readonly edicion = new EdicionPerfil(() => this.router.navigateByUrl('/acceso?cuentaEliminada=1', { replaceUrl: true }));
 
+  /** Al salir, el backend da de baja este celular: deja de recibir avisos de la cuenta (RF-034). */
   protected salir(): void {
-    this.sesion.salir().subscribe(() => this.router.navigateByUrl('/acceso', { replaceUrl: true }));
+    this.sesion.salir({ tokenDispositivo: this.avisos.token() ?? undefined }).subscribe(() => {
+      this.avisos.token.set(null);
+      this.router.navigateByUrl('/acceso', { replaceUrl: true });
+    });
   }
 }

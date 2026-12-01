@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addCircleOutline, listOutline, personCircleOutline } from 'ionicons/icons';
 
 import { PerfilCiudadano } from '@taan/comun/cuenta/perfil-ciudadano';
+import { AvisosPush } from '../../core/avisos-push';
 
-/** Pestañas del ciudadano. Provee el perfil a todas, como el marco ciudadano de la web. */
+/** Pestañas del ciudadano. Provee el perfil a todas, como el marco ciudadano de la web, y activa los avisos push. */
 @Component({
   selector: 'taan-pestanas',
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
@@ -33,5 +34,6 @@ import { PerfilCiudadano } from '@taan/comun/cuenta/perfil-ciudadano';
 export class Pestanas {
   constructor() {
     addIcons({ addCircleOutline, listOutline, personCircleOutline });
+    inject(AvisosPush).activar();
   }
 }

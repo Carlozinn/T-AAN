@@ -108,7 +108,14 @@ npm run android       # compila, sincroniza con la red de desarrollo y abre Andr
   llamadas por http; una compilación de producción no lo lleva.
 - «Continuar con Google» en Android necesita un cliente OAuth tipo Android (paquete `mx.uv.taan` y el
   SHA-1 de la keystore) en el mismo proyecto de Google Cloud que el client ID web.
-- Las notificaciones push requieren `taan-app/android/app/google-services.json` (no se sube).
+- Avisos push (Firebase Cloud Messaging), en un solo proyecto de Firebase; ninguno de los dos archivos se sube:
+  1. En la consola de Firebase, agrega una app Android con el paquete `mx.uv.taan` y copia su
+     `google-services.json` en `taan-app/android/app/`.
+  2. En *Configuración del proyecto → Cuentas de servicio*, genera una clave privada y apunta
+     `TAAN_FIREBASE_CREDENCIALES` del backend a ese JSON. Sin ella el backend no envía push y los
+     avisos siguen llegando por correo.
+  3. La app registra el celular al entrar (pide el permiso de notificaciones), lo da de baja al salir y,
+     al tocar un aviso, abre `/mis-reportes/:folio`.
 
 ## 5. Cliente de la API
 

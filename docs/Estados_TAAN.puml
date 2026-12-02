@@ -38,9 +38,9 @@ VAL --> ASG : Coordinación (CU-07)\n[Área activa de la\nmisma organización]
 ASG --> ASG : Personal del área o coordinación (CU-07)\n[Reasignación justificada\na otra área]
 ASG --> ATN : Personal institucional (CU-08)
 ATN --> RES : Personal institucional (CU-17)\n[Observación de cierre\nregistrada]
-RES --> REA : Ciudadano (CU-23)\n[Dentro del plazo y una\nsola vez por reporte]
+RES --> REA : Ciudadano (CU-23)\n[Dentro del plazo y una\nsola vez por reporte\ny sin confirmación del ciudadano]
 REA --> ATN : Personal del área (CU-08)\n[Conserva la marca\nde reabierto]
-RES --> [*] : [Plazo de reapertura vencido\no reporte ya reabierto]
+RES --> [*] : [Plazo de reapertura vencido\no reporte ya reabierto\no el ciudadano confirmó la resolución]
 RCH --> [*]
 DUP --> [*]
 EXT --> [*]
@@ -49,6 +49,7 @@ legend right
   |<#EAF2F8>| Estado transitorio |
   |<#FDEDEC>| Estado final |
   Resuelto es final cuando vence el plazo
-  de reapertura o el reporte ya se reabrió.
+  de reapertura, el reporte ya se reabrió
+  o el ciudadano confirmó la resolución.
 endlegend
 @enduml

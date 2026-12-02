@@ -12,7 +12,8 @@ google-services.json
 *.keystore
 
 # ----- Archivos subidos por la aplicación en desarrollo -----
-archivos/
+/archivos/
+/taan-backend/archivos/
 
 # ----- IDEs -----
 .idea/

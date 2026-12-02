@@ -1,0 +1,70 @@
+# T'AAN - producción en una sola VM: Caddy (HTTPS + web), backend y base de datos.
+# Uso (desde la raíz del repo, con deploy/.env creado a partir de deploy/.env.ejemplo):
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: taan-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: taan
+      POSTGRES_USER: taan
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - taan-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taan -d taan"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    container_name: taan-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: taan
+      DB_USER: taan
+      DB_PASSWORD: ${DB_PASSWORD}
+      TAAN_JWT_SECRETO: ${TAAN_JWT_SECRETO}
+      TAAN_CIFRADO_CLAVE: ${TAAN_CIFRADO_CLAVE}
+      TAAN_ADMIN_CORREO: ${TAAN_ADMIN_CORREO}
+      TAAN_ADMIN_PASSWORD: ${TAAN_ADMIN_PASSWORD}
+      TAAN_WEB_URL: https://${DOMINIO}
+      TAAN_CORS_ORIGENES: https://${DOMINIO},https://localhost,capacitor://localhost
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      TURNSTILE_SECRETO: ${TURNSTILE_SECRETO:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TAAN_ARCHIVOS: /datos/archivos
+    volumes:
+      - taan-archivos:/datos/archivos
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/caddy.Dockerfile
+    container_name: taan-caddy
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-datos:/data
+      - caddy-config:/config
+
+volumes:
+  taan-datos:
+  taan-archivos:
+  caddy-datos:
+  caddy-config:

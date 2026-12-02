@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/target
+**/.angular
+taan-app/android
+taan-backend/archivos
+archivos
+deploy/.env
+.env

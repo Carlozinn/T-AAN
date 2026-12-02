@@ -1,0 +1,14 @@
+# HTTPS automático (Let's Encrypt) para {$DOMINIO}. Sirve la web y reenvía la API al backend.
+{$DOMINIO} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

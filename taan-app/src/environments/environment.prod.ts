@@ -1,8 +1,8 @@
 import { claves } from './environment.local';
 
-// Producción: dirección pública del backend desplegado (Oracle Cloud). Reemplazar el dominio.
+// Producción: dirección pública del backend desplegado (Azure).
 export const environment = {
   production: true,
-  apiUrl: 'https://taan.example.mx/api/v1',
+  apiUrl: 'https://reporta-taan.duckdns.org/api/v1',
   ...claves,
 };

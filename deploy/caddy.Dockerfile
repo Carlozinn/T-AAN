@@ -8,8 +8,9 @@ COPY taan-app/package.json taan-app/
 RUN npm ci
 COPY taan-comun taan-comun
 COPY taan-web taan-web
+RUN cp -n taan-web/src/environments/environment.local.ejemplo.ts taan-web/src/environments/environment.local.ts
 RUN npm run build -w taan-web
 
 FROM caddy:2
-COPY --from=web /repo/dist/taan-web/browser /srv/web
+COPY --from=web /repo/taan-web/dist/taan-web/browser /srv/web
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

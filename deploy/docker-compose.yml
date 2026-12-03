@@ -42,6 +42,12 @@ services:
       TURNSTILE_SECRETO: ${TURNSTILE_SECRETO:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      SPRING_MAIL_HOST: ${SMTP_HOST:?Define SMTP_HOST en deploy/.env}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SMTP_USUARIO:?Define SMTP_USUARIO en deploy/.env}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:?Define SMTP_PASSWORD en deploy/.env}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
       TAAN_ARCHIVOS: /datos/archivos
     volumes:
       - taan-archivos:/datos/archivos

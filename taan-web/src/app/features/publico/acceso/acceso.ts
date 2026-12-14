@@ -17,6 +17,7 @@ import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { AccesoGoogle } from '../../../compartido/acceso-google';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
+import { Logo } from '@taan/comun/ui/logo';
 import { VerPassword } from '../../../compartido/ver-password';
 import { destinoSeguro } from '../../../core/auth/rutas-acceso';
 
@@ -26,7 +27,7 @@ import { destinoSeguro } from '../../../core/auth/rutas-acceso';
  */
 @Component({
   selector: 'taan-acceso',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword, AccesoGoogle],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword, AccesoGoogle, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './acceso.html',
 })

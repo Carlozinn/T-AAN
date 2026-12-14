@@ -21,6 +21,7 @@ import { Captcha } from '@taan/comun/ui/captcha';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { ReenvioVerificacion } from '@taan/comun/ui/reenvio-verificacion';
 import { BotonGoogle } from '../../compartido/boton-google';
+import { Logo } from '@taan/comun/ui/logo';
 
 /** Registro ciudadano (CU-24): con Google en un paso o con correo, aviso de privacidad y verificación (RNF-022). */
 @Component({
@@ -42,6 +43,7 @@ import { BotonGoogle } from '../../compartido/boton-google';
     Captcha,
     ReenvioVerificacion,
     BotonGoogle,
+    Logo,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -52,6 +54,7 @@ import { BotonGoogle } from '../../compartido/boton-google';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
+      <taan-logo />
       @if (enviadoA(); as correo) {
         <h1>Revisa tu correo</h1>
         <p role="status">

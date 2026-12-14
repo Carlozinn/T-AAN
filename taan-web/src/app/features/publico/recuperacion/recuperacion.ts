@@ -8,6 +8,7 @@ import { leerApiError } from '@taan/comun/errores/api-error';
 import { marcarErroresDeCampo } from '@taan/comun/errores/errores-formulario';
 import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
+import { Logo } from '@taan/comun/ui/logo';
 import { VerPassword } from '../../../compartido/ver-password';
 
 /**
@@ -16,7 +17,7 @@ import { VerPassword } from '../../../compartido/ver-password';
  */
 @Component({
   selector: 'taan-recuperacion',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, VerPassword, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './recuperacion.html',
 })

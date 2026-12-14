@@ -11,6 +11,7 @@ import { mensajeDeError } from '@taan/comun/errores/mensajes-error';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
 import { BotonGoogle } from '../../compartido/boton-google';
+import { Logo } from '@taan/comun/ui/logo';
 
 /** Inicio de sesión ciudadano (CU-04): Google como opción principal y correo como alternativa (RNF-001). */
 @Component({
@@ -27,11 +28,13 @@ import { BotonGoogle } from '../../compartido/boton-google';
     IonButton,
     ErrorCampo,
     BotonGoogle,
+    Logo,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header><ion-toolbar><ion-title>T’AAN</ion-title></ion-toolbar></ion-header>
     <ion-content class="ion-padding">
+      <taan-logo />
       <h1>Inicia sesión</h1>
       @if (cuentaEliminada()) {
         <p class="aviso-exito" role="status">Tu cuenta se eliminó. Tus reportes se conservan sin tus datos personales.</p>

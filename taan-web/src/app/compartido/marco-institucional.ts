@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 
 import { Rol } from '@taan/comun/api';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
+import { Logo } from '@taan/comun/ui/logo';
 
 interface Enlace {
   ruta: string;
@@ -33,11 +34,14 @@ const ENLACES: Partial<Record<Rol, Enlace[]>> = {
 /** Marco del panel institucional y de la consola del administrador: navegación según el rol. */
 @Component({
   selector: 'taan-marco-institucional',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="barra">
-      <span class="marca">T’AAN · {{ titulo() }}</span>
+      <span class="marca">
+        <a [routerLink]="inicio()"><taan-logo variante="encabezado" /></a>
+        {{ titulo() }}
+      </span>
       <nav aria-label="Principal">
         @if (!requiereCambio()) {
           @for (enlace of enlaces(); track enlace.ruta) {
@@ -54,7 +58,7 @@ const ENLACES: Partial<Record<Rol, Enlace[]>> = {
   styles: `
     .barra { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;
       padding: 0.75rem 1rem; background: var(--color-superficie); border-bottom: 1px solid var(--color-borde); }
-    .marca { font-weight: 700; font-size: 1.15rem; }
+    .marca { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.15rem; }
     nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
     .activo { font-weight: 700; }
   `,
@@ -67,6 +71,7 @@ export class MarcoInstitucional {
   protected readonly titulo = computed(() =>
     this.sesion.rol() === 'administrador' ? 'Administración' : 'Panel institucional',
   );
+  protected readonly inicio = computed(() => (this.sesion.rol() === 'administrador' ? '/admin' : '/institucional'));
   protected readonly requiereCambio = computed(() => !!this.sesion.sesion()?.requiereCambioPassword);
 
   protected salir(): void {

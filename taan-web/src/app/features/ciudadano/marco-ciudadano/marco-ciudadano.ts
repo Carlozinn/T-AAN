@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 
 import { PerfilCiudadano, describirSuspension } from '@taan/comun/cuenta/perfil-ciudadano';
 import { SesionService } from '@taan/comun/sesion/sesion.service';
+import { Logo } from '@taan/comun/ui/logo';
 
 /**
  * Marco del portal ciudadano. Provee el perfil a las pantallas hijas y avisa si la cuenta está
@@ -10,7 +11,7 @@ import { SesionService } from '@taan/comun/sesion/sesion.service';
  */
 @Component({
   selector: 'taan-marco-ciudadano',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo],
   providers: [PerfilCiudadano],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './marco-ciudadano.html',

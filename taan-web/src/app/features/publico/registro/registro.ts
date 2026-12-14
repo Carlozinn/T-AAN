@@ -11,6 +11,7 @@ import { SesionService } from '@taan/comun/sesion/sesion.service';
 import { AccesoGoogle } from '../../../compartido/acceso-google';
 import { Captcha } from '@taan/comun/ui/captcha';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
+import { Logo } from '@taan/comun/ui/logo';
 import { VerPassword } from '../../../compartido/ver-password';
 import { ReenvioVerificacion } from '@taan/comun/ui/reenvio-verificacion';
 
@@ -20,7 +21,7 @@ import { ReenvioVerificacion } from '@taan/comun/ui/reenvio-verificacion';
  */
 @Component({
   selector: 'taan-registro',
-  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion, VerPassword, AccesoGoogle],
+  imports: [ReactiveFormsModule, RouterLink, ErrorCampo, Captcha, ReenvioVerificacion, VerPassword, AccesoGoogle, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registro.html',
 })

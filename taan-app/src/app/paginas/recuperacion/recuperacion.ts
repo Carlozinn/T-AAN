@@ -5,6 +5,7 @@ import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonInput, 
 import { AccesoService } from '@taan/comun/api';
 import { Accion } from '@taan/comun/ui/accion';
 import { ErrorCampo } from '@taan/comun/ui/error-campo';
+import { Logo } from '@taan/comun/ui/logo';
 
 /**
  * Pide el enlace para restablecer la contraseña (CU-04 FA-01). El enlace del correo abre la web en el
@@ -12,7 +13,7 @@ import { ErrorCampo } from '@taan/comun/ui/error-campo';
  */
 @Component({
   selector: 'taan-recuperacion',
-  imports: [ReactiveFormsModule, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonInput, IonButton, ErrorCampo],
+  imports: [ReactiveFormsModule, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonInput, IonButton, ErrorCampo, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
@@ -22,6 +23,7 @@ import { ErrorCampo } from '@taan/comun/ui/error-campo';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
+      <taan-logo />
       @if (solicitud.listo()) {
         <p class="aviso-exito" role="status">
           Si ese correo tiene una cuenta, te enviamos un enlace para crear una nueva contraseña. Ábrelo desde tu correo: se

@@ -30,6 +30,13 @@ describe('MarcoCiudadano', () => {
     return fixture;
   }
 
+  it('el logo del encabezado lleva al inicio del portal', async () => {
+    const fixture = await crear(perfil());
+    const enlace = fixture.nativeElement.querySelector('header a.marca') as HTMLAnchorElement;
+    expect(enlace.getAttribute('href')).toBe('/reportar');
+    expect(enlace.querySelector('img')?.alt).toBe("T'AAN");
+  });
+
   it('con la cuenta activa no muestra avisos', async () => {
     const fixture = await crear(perfil());
     expect(texto(fixture)).not.toContain('suspendida');
